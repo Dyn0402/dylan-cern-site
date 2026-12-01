@@ -669,6 +669,11 @@
     <ul class="log">
       <!-- board:log:start -->
       <li class="log-entry">
+        <p class="log-when">2026-12-01</p>
+        <p class="log-what">n_TOF phase-4 test campaign judged (1,848 jobs, all exit 0). Adopted for pass 2 (Dylan): ringing correction on A and C, head-on rescue, t0 prior on split children and the 30 mm local seeding floor on A, C and D. Not adopted: seed ranking (no change after 16 ms), x-y time tolerance (loses 2-3 % of real late tracks) and the D oscillating-channel bundles. B stays on pass 1. The switches are the n_TOF pass-2 recipe in the code (6561d588), which reproduces the override run on A and C (94,195 gated tracks matched, 1 unmatched). Pass 2 (11,811 jobs, about 70,000 core-hours) is staged on lxplus and is submitted once the D checks are in. Report: nTof_x17 rerun/ntof/improve/phase4/results/report.html</p>
+        <p class="log-tags">reconstruction · decision</p>
+      </li>
+      <li class="log-entry">
         <p class="log-when">2026-11-24</p>
         <p class="log-what">n_TOF tracking: phase-4 test campaign (code 77fb1d31) validated and sized, ready to submit. On 18 validation jobs, ref reproduces the spline-map baseline stage3_r3_final with every gated track matched; 1,848 jobs, about 10,000-12,000 core-hours. A pass 2 would cost about 209,000 core-hours (measured on pass 1), about 70 % of the 30-day budget. Geant4 needs a re-digitisation of ear2_L19p5, not a new simulation; the nose library is retired.</p>
         <p class="log-tags">tracking · condor · geant4</p>
