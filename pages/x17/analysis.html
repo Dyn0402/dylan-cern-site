@@ -637,6 +637,11 @@ scripts: js/shared.js js/x17-analysis.js
         <p class="log-tags">reco · pass2</p>
       </li>
       <li class="log-entry">
+        <p class="log-when">2026-12-01</p>
+        <p class="log-what">n_TOF phase-4 test campaign judged (1,848 jobs, all exit 0). Adopted for pass 2 (Dylan): ringing correction on A and C, head-on rescue, t0 prior on split children and the 30 mm local seeding floor on A, C and D. Not adopted: seed ranking (no change after 16 ms), x-y time tolerance (loses 2-3 % of real late tracks) and the D oscillating-channel bundles. B stays on pass 1. The switches are the n_TOF pass-2 recipe in the code (6561d588), which reproduces the override run on A and C (94,195 gated tracks matched, 1 unmatched). Pass 2 (11,811 jobs, about 70,000 core-hours) is staged on lxplus and is submitted once the D checks are in. Report: nTof_x17 rerun/ntof/improve/phase4/results/report.html</p>
+        <p class="log-tags">reconstruction · decision</p>
+      </li>
+      <li class="log-entry">
         <p class="log-when">2026-11-30</p>
         <p class="log-what">n_TOF tracking: the phase-4 test campaign is submitted. It is 16 clusters (4778663-78) with 1,848 jobs on code 77fb1d31, in nine configurations. In the injection tests, the 30 mm local seeding floor finds both tracks of a separated pair 87 % (A) and 84 % (C) of the time, against 76 % and 71 % now. The t0 prior on split children is neutral. The pass-2 job lists are ready: 11,811 jobs on A, C and D, roughly 100k core-hours. Dylan chooses the pass-2 switches after the test, aiming to submit on the evening of 12-01.</p>
         <p class="log-tags">tracking · pass2</p>
