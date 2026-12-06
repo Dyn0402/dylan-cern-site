@@ -383,7 +383,8 @@ async function loadComments() {
   if (!EP) return;
   try {
     const r = await fetch(EP, { cache: "no-store" }); const j = await r.json();
-    if (j.ok) { COMMENTS = j.comments; store.set("cm-cache", COMMENTS); cmState = "ok"; }
+    // the LNL two-arm test page (lnl_x17/site/items_template.html) shares this backend; its rows carry item_id "lnl:…"
+    if (j.ok) { COMMENTS = j.comments.filter(c => !String(c.item_id || "").startsWith("lnl:")); store.set("cm-cache", COMMENTS); cmState = "ok"; }
   } catch (e) { cmState = "error"; }
   renderAll();
 }
