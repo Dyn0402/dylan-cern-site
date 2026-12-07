@@ -1146,6 +1146,7 @@ const STNAME = { ok: "secured", wait: "asked or ordered", todo: "to ask, order o
 let inited = false, visible = false;
 let renderer, lrend, scene, camera, controls, box, root, lab, rollG, arms = {}, routeG, labels = [];
 let roll = 0, rollTarget = 0, explode = 0, colorBy = "look", showLabels = true, showRoutes = true;
+let costUp = (() => { try { return localStorage.getItem("m3costup") === "1"; } catch (e) { return false; } })();   // "€ and loans": add the optional upgrades
 let showPerson = (() => { try { return localStorage.getItem("m3person") !== "0"; } catch (e) { return true; } })();   // the person for scale
 const hiddenSec = new Set();
 const only = new Set();                  // the systems shown on their own (empty: all); model3d.py SYSTEMS
@@ -1180,7 +1181,7 @@ const LOOK = {
   ghost: { c: "#9a9a96", o: 0.07 },
   alu: { c: "#c4c9cf", metal: 0.6, rough: 0.38 }, bellows: { c: "#5d6168", metal: 0.6, rough: 0.35 }, vatlabel: { c: "#f2b705", rough: 0.5 },
   ghostred: { c: "#e34948", o: 0.28 }, hallwall: { c: "#e6dfcc", o: 0.16, rough: 0.95 }, conduit: { c: "#4b5058", o: 0.28 },
-  trench: { c: "#7d8288", o: 0.55, metal: 0.4 }, cabinet: { c: "#b9bdc2", o: 0.6, metal: 0.4 }, kapton: { c: "#d08a2a", o: 0.5 }, print: { c: "#ecebe6", rough: 0.85 },
+  trench: { c: "#7d8288", o: 0.55, metal: 0.4 }, cabinet: { c: "#b9bdc2", o: 0.25, metal: 0.4 }, kapton: { c: "#d08a2a", o: 0.5 }, print: { c: "#ecebe6", rough: 0.85 },
   gasin: { c: "#1f6fe0", metal: 0.3, rough: 0.4 }, gasex: { c: "#f2c200", metal: 0.3, rough: 0.4 },
 };
 // Gas: everything carrying fresh gas is blue, everything carrying exhaust is yellow (lines, panel tubes, pigtails).
@@ -1469,17 +1470,20 @@ function statusOf(ids) {
   return its.map(it => (STATE[it.state] || ["todo"])[0]).sort((x, y) => order.indexOf(x) - order.indexOf(y))[0];
 }
 function colorFor(g, arm) {
+  if (g.id === "person") return null;     // the person keeps its see-through look in every colouring
   if (colorBy === "sec") return cssv(SECCOL[g.sec] || "--muted") || "#888";
   if (colorBy === "status") return STCOL[statusOf(itemsOf(g, arm))];
   if (colorBy === "src") return SRC[g.src || "guess"][1];
   if (colorBy === "cost") return heat(stakeOf(itemsOf(g, arm))).c;
   return null;
 }
-const glowFor = (g, arm) => colorBy === "cost" ? heat(stakeOf(itemsOf(g, arm))).t : 0;
+const glowFor = (g, arm) => colorBy === "cost" && g.id !== "person" ? heat(stakeOf(itemsOf(g, arm))).t : 0;
 
 // "€ and loans": what each part still costs. Cash = the item's central price for this set-up, unless it is in hand or
 // ordered. Loan = an item to borrow or rent that is not yet in hand or agreed; it counts with what it would cost if the
 // loan failed (the item list's fallback). An item drawn in several parts (both arms, several cables) is split between them.
+// Only the needed items count, as in the item list's "needed" total; the optional upgrades and spares are added only with
+// the "Include optional upgrades" box (costUp), and otherwise are listed apart in the tooltip and the side panel.
 const PAID = new Set(["in hand", "ordered"]), LENT = new Set(["in hand", "agreed"]);
 let share = {};
 function countShares() {
@@ -1489,14 +1493,15 @@ function countShares() {
   for (const r of M.routes) if (!r.only || r.only.includes(cfg)) add(r.items);
 }
 function stakeOf(ids) {
-  let spend = 0, loan = 0, nLoan = 0;
+  let spend = 0, loan = 0, nLoan = 0, up = 0;
   for (const i of ids) {
     const it = ITEM[i], p = it && per(it); if (!p) continue;
     const k = share[i] || 1;
+    if (it.prio !== "need" && !costUp) { if (!PAID.has(it.state)) up += (p.eur || 0) / k; continue; }
     if (!PAID.has(it.state)) spend += (p.eur || 0) / k;
     if ((it.how === "borrow" || it.how === "rent") && !LENT.has(it.state)) { loan += (p.fallback || 0) / k; nLoan++; }
   }
-  return { spend, loan, nLoan };
+  return { spend, loan, nLoan, up };
 }
 const EUR0 = 100, EUR1 = 20000;  // the colour scale: log from €100 to €20k
 const tOf = v => v <= EUR0 ? 0 : Math.min(1, Math.log(v / EUR0) / Math.log(EUR1 / EUR0));
@@ -1672,9 +1677,10 @@ function costLegend() {
   return `<div class="m3grad"><span class="m3gl">To spend</span><span class="m3gb" style="background:${grad("spend")}"></span>${ticks}</div>
     <div class="m3grad"><span class="m3gl">Loans to secure</span><span class="m3gb" style="background:${grad("loan")}"></span>${ticks}</div>
     <p class="small muted" style="margin:2px 0 0;flex-basis:100%">Deeper colour = more euros at stake; above ~€1.5k the part glows. Orange: cash still to spend
-      (not in hand or ordered; upgrades included).
+      (not in hand or ordered; ${costUp ? "optional upgrades and spares included" : "needed items only, as in the needed total"}).
       Violet: a loan or rental not yet agreed, at what it would cost if it fell through (a middle shade when the list gives no price).
-      Mixed parts blend the two. Grey: nothing left to pay or borrow. Items shared by several parts are split between them.</p>`;
+      Mixed parts blend the two. Grey: nothing left to pay or borrow. Items shared by several parts are split between them.</p>
+    <label class="small muted" style="flex-basis:100%" title="Add the optional upgrades and spares, which are not in the needed total"><input type="checkbox" data-m3costup ${costUp ? "checked" : ""}> Include optional upgrades</label>`;
 }
 function costTop() {
   const rows = [];
@@ -1942,7 +1948,8 @@ function pick(ev) {
   const ud = hit.object.userData;
   return { g: ud.gid, arm: ud.arm || null, route: !!ud.route };
 }
-const stakeTxt = st => [st.spend >= 1 ? `${eur(st.spend)} to spend` : "", st.nLoan ? `${st.loan >= 1 ? eur(st.loan) + " of " : ""}loans to secure` : ""].filter(Boolean).join(", ") || "nothing left to pay or borrow";
+const stakeTxt = st => ([st.spend >= 1 ? `${eur(st.spend)} to spend` : "", st.nLoan ? `${st.loan >= 1 ? eur(st.loan) + " of " : ""}loans to secure` : ""].filter(Boolean).join(", ") || "nothing left to pay or borrow")
+  + (st.up >= 1 ? ` (+ ${eur(st.up)} of optional upgrades, not counted)` : "");
 function tipText(p) {
   const g = p.route ? ROUTE[p.g] : GROUP[p.g];
   if (colorBy === "cost") return nameOf(g, p.arm) + " — " + stakeTxt(stakeOf(p.route ? g.items : itemsOf(g, p.arm)));
@@ -1982,6 +1989,7 @@ function init() {
   if (["look", "sec", "status", "src", "cost"].includes(q.get("m3col"))) colorBy = q.get("m3col");
   (q.get("m3only") || "").split(",").filter(k => SYS[k]).forEach(k => only.add(k));
   if (q.get("m3faint") === "1") faintRest = true;
+  if (q.get("m3costup")) costUp = q.get("m3costup") === "1";
   if (q.get("m3person")) showPerson = q.get("m3person") !== "0";
   if (q.get("m3explode")) explode = Math.max(0, Math.min(1, +q.get("m3explode") || 0));
   build(); loadCad(); view(q.get("m3view") || "iso"); if (only.size && !q.get("m3view")) frameShown(); renderTop();
@@ -2081,6 +2089,7 @@ document.addEventListener("change", e => {
   if (t.matches("[data-m3sec]")) { t.checked ? hiddenSec.delete(t.dataset.m3sec) : hiddenSec.add(t.dataset.m3sec); recolor(); computeClear(); renderPanel(); }
   if (t.matches("[data-m3labels]")) { showLabels = t.checked; setLabelVis(); }
   if (t.matches("[data-m3routes]")) { showRoutes = t.checked; buildRoutes(); }
+  if (t.matches("[data-m3costup]")) { costUp = t.checked; try { localStorage.setItem("m3costup", costUp ? "1" : "0"); } catch (e) {} recolor(); renderTop(); renderPanel(); }
   if (t.matches("[data-m3person]")) { showPerson = t.checked; try { localStorage.setItem("m3person", showPerson ? "1" : "0"); } catch (e) {} recolor(); }
   if (t.matches("[data-m3faint]")) { faintRest = t.checked; recolor(); }
 });
