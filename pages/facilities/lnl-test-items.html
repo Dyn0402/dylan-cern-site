@@ -1259,14 +1259,14 @@ const FACE = (() => {
   };
 })();
 const faceMats = new Map();
-// Box faces in three.js order: +X, -X, +Y, -Y, +Z, -Z. Lab +z is three -Z. Each texture is drawn as seen from outside the
+// Box faces in three.js order: +X, -X, +Y, -Y, +Z, -Z. A face with no side goes on -x (rack fronts; the default before 8ef1b6d). Lab +z is three -Z. Each texture is drawn as seen from outside the
 // face, upright (for +y: the far side, lab +z, at the top). A cylinder's dial (gauge) goes on the cap that faces +x (ax 0).
 const SIDE = { "+x": [0, 2, 1], "-x": [1, 2, 1], "+y": [2, 0, 2], "-z": [4, 0, 1], "+z": [5, 0, 1] };
 function faceMaterial(s, sel) {   // the material array of a solid with a face: the face drawn, the rest plain
   const key = JSON.stringify(s.f) + "|" + (s.s || [s.r, s.L]).join(",") + "|" + (sel ? 1 : 0);
   if (faceMats.has(key)) return faceMats.get(key);
   const base = material(s.m, null, sel), em = sel ? new THREE.Color(cssv("--accent") || "#2a78d6") : new THREE.Color(0);
-  const dial = s.k === "cyl" && s.f.t === "gauge", sd = SIDE[s.f.side] || SIDE["+x"];
+  const dial = s.k === "cyl" && s.f.t === "gauge", sd = SIDE[s.f.side] || SIDE["-x"];   // no side: the front of a rack unit, which faces the stand (-x)
   const fm = new THREE.MeshStandardMaterial({ map: s.k === "cyl" ? (dial ? FACE(s.f, 2 * s.r, 2 * s.r) : FACE(s.f, 2 * Math.PI * s.r, s.L)) : FACE(s.f, s.s[sd[1]], s.s[sd[2]]),
     metalness: s.k === "cyl" && !dial ? 0.3 : 0.15, roughness: s.k === "cyl" ? 0.45 : 0.6, emissive: em, emissiveIntensity: sel ? 0.4 : 0 });
   let arr;
