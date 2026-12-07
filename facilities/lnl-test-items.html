@@ -282,7 +282,7 @@ mark { background: var(--warn-wash); color: inherit; border-radius: 3px; }
 .m3box { background: var(--surface); border: 1px solid var(--grid); border-radius: 12px; overflow: hidden; position: relative; }
 #m3canvas { position: relative; height: min(74vh, 760px); min-height: 420px; }
 #m3canvas canvas { display: block; touch-action: none; }
-.m3labels { position: absolute; inset: 0; pointer-events: none; }
+.m3labels { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .lbl3 { font-size: 12px; font-weight: 600; color: var(--ink); background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--grid); border-radius: 6px; padding: 0 6px; white-space: nowrap; }
 .lbl3.arm { font-size: 13px; color: var(--accent); }
 #m3load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
@@ -306,6 +306,49 @@ mark { background: var(--warn-wash); color: inherit; border-radius: 3px; }
 .m3toplist li { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; }
 .m3toplist i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 @media (max-width: 900px) { .m3grid { grid-template-columns: 1fr; } #m3canvas { height: 62vh; } }
+/* 3D model: navigation drawn over the viewer (model3d.js addHud) */
+.m3hud { position: absolute; z-index: 3; display: flex; gap: 6px; pointer-events: none; }
+.m3hud > * { pointer-events: auto; }
+.m3hud.tr { top: 10px; right: 10px; }
+.m3hud.br { bottom: 10px; right: 10px; }
+.m3hud.bl { bottom: 8px; left: 8px; }
+.m3glass { background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--grid); border-radius: 10px; box-shadow: 0 2px 12px var(--ring); }
+.m3ib { width: 34px; height: 34px; display: inline-grid; place-items: center; border: 1px solid var(--grid); border-radius: 9px; background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--ink-2); font-size: 16px; line-height: 1; cursor: pointer; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
+.m3ib:hover { color: var(--ink); border-color: var(--accent); }
+.m3ib[aria-pressed="true"] { background: var(--accent-wash); color: var(--ink); }
+.m3pad { display: grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 30px); gap: 3px; padding: 5px; }
+.m3pad .m3ib { width: 30px; height: 30px; font-size: 14px; border-radius: 7px; }
+.m3zoom { display: flex; flex-direction: column; gap: 3px; padding: 5px; justify-content: center; }
+.m3zoom .m3ib { width: 30px; height: 30px; font-size: 15px; border-radius: 7px; }
+#m3gizmo { display: block; width: 96px; height: 96px; cursor: pointer; border-radius: 50%; }
+.m3help { position: absolute; z-index: 6; top: 52px; right: 10px; width: min(400px, calc(100% - 20px)); max-height: calc(100% - 64px); overflow: auto; padding: 10px 14px; font-size: 12.5px; display: none; }
+.m3help.on { display: block; }
+.m3help h4 { margin: 0 0 6px; font-size: 13px; }
+.m3help table { border-collapse: collapse; width: 100%; margin: 0; } .m3help td { padding: 2px 6px; vertical-align: top; font-size: 12.5px; border: 0; width: auto; }
+.m3help td:first-child { white-space: nowrap; width: 1%; color: var(--ink); font-weight: 600; }
+.m3help kbd { font: 600 11.5px ui-monospace, monospace; display: inline-block; min-width: 1.4em; text-align: center; margin-right: 2px; border: 1px solid var(--grid); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--panel); }
+.m3only-full { display: none !important; }
+/* Full screen: the viewer fills the window; the toolbar and the panel float over it and fold away */
+#p-model.m3full { position: fixed; inset: 0; z-index: 40; padding: 0; background: var(--surface); }
+#p-model.m3full .m3grid { display: block; height: 100%; }
+#p-model.m3full .m3grid > div:first-child, #p-model.m3full .m3box { height: 100%; border: 0; border-radius: 0; }
+#p-model.m3full #m3canvas { height: 100%; min-height: 0; }
+#p-model.m3full .m3foot { display: none; }
+#p-model.m3full .m3only-full { display: inline-grid !important; }
+#p-model.m3full #m3top { position: absolute; z-index: 5; top: 10px; left: 10px; max-width: calc(100% - var(--m3pw, 0px) - 200px); margin: 0; padding: 8px 10px; font-size: 13px;
+  background: color-mix(in srgb, var(--surface) 84%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--grid); border-radius: 12px; box-shadow: 0 2px 14px var(--ring); }
+#p-model.m3full #m3panel { position: absolute; z-index: 5; top: 10px; right: 10px; bottom: 10px; width: 370px; max-height: none;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 2px 14px var(--ring); }
+#p-model.m3full { --m3pw: 380px; }
+#p-model.m3full.nopanel { --m3pw: 0px; }
+#p-model.m3full.nopanel #m3panel, #p-model.m3full.notop #m3top { display: none; }
+#p-model.m3full .m3hud.tr, #p-model.m3full .m3hud.br, #p-model.m3full .m3help { right: calc(var(--m3pw) + 10px); }
+@media (max-width: 760px) {
+  #p-model.m3full { --m3pw: 0px; }
+  #p-model.m3full #m3panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 42vh; }
+  #p-model.m3full:not(.nopanel) .m3hud.br, #p-model.m3full:not(.nopanel) .m3hud.bl { bottom: calc(42vh + 16px); }
+  #p-model.m3full #m3top { max-height: 45vh; overflow: auto; }
+}
 </style>
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="../manifest.json">
@@ -339,7 +382,7 @@ mark { background: var(--warn-wash); color: inherit; border-radius: 3px; }
       <div><div class="m3box"><div id="m3canvas"><div id="m3load">Loading the 3D viewer…</div></div></div>
         <p class="small muted m3foot">Lab frame: the beam comes from the back (red dashed line) and stops in the target. The chambers, walls, bars and
           beam-line end are drawn at their real sizes; PMTs, racks, NIM modules and gas bottles at standard sizes; the stand, the panel, the housings
-          and every place in the hall are guesses (colour by "Size from" to see which). Double-click a part to zoom to it.</p></div>
+          and every place in the hall are guesses (colour by "Size from" to see which). Double-click a part to fly to it, or the floor to move there. The buttons in the corners give full screen, help and turning.</p></div>
       <div class="dvpanel" id="m3panel"></div>
     </div>
   </section>
@@ -1538,7 +1581,7 @@ function renderPanel() {
     : colorBy === "cost" ? costLegend()
     : "";
   P.innerHTML = `<h2>The set-up in 3D</h2>
-    <p class="blurb">Every part of the test drawn at its size, in the hall. Click a part for its items; drag to turn, scroll to zoom, right-drag to pan.
+    <p class="blurb">Every part of the test drawn at its size, in the hall. Click a part for its items. Drag to turn, scroll to zoom towards the pointer, right-drag to slide; the arrow keys and W A S D also move you, and the full-screen button (or F) fills the window. The ? button in the viewer lists every control.
       Nothing here is a mechanical design: the stand, the rack and the gas panel are place-holders to see the space they need.</p>
     <div class="dvstats"><div><div class="k">Needed</div><div class="v">${eur(s.need)}</div></div>
       <div><div class="k">Items drawn</div><div class="v">${cov.drawn.length}<span class="small muted" style="font-weight:400">/${cov.drawn.length + cov.missing.length}</span></div></div>
@@ -1598,17 +1641,17 @@ function renderTop() {
 const CT = new THREE.Vector3(0, -0.35, 0);
 function view(v) {
   if (v === "racks") { // the rack fronts face the stand: look at them from downstream, past the stand
-    controls.target.copy(V([1250, -660, 660])); camera.position.copy(V([-450, -380, 660])); controls.update(); return;
+    go(V([1250, -660, 660]), V([-450, -380, 660])); return;
   }
   if (v === "gas") { // the gas panel's face, from the stand's side
-    const [x, y, z] = M.panel; controls.target.copy(V([x, y - 30, z])); camera.position.copy(V([x + 2350, y + 120, z])); controls.update(); return;
+    const [x, y, z] = M.panel; go(V([x, y - 30, z]), V([x + 2350, y + 120, z])); return;
   }
   if (v === "desk") { // from behind the shifter's chair
-    const [x, y, z] = M.desk; controls.target.copy(V([x, y + 120, z])); camera.position.copy(V([x - 900, y + 1150, z - 2500])); controls.update(); return;
+    const [x, y, z] = M.desk; go(V([x, y + 120, z]), V([x - 900, y + 1150, z - 2500])); return;
   }
   if (v === "fit") { frameShown(); return; }
   const d = { iso: [3.9, 2.3, 4.4], beam: [0, 0.15, 5.6], side: [-6.2, 0.3, 0], top: [0, 7.0, 0.01] }[v] || [3.9, 2.3, 4.4];
-  controls.target.copy(CT); camera.position.set(CT.x + d[0], CT.y + d[1], CT.z + d[2]); controls.update();
+  go(CT, new THREE.Vector3(CT.x + d[0], CT.y + d[1], CT.z + d[2]));
 }
 // The direction to look from when a system is shown on its own (lab mm, from the parts towards the camera): rack fronts and
 // the gas panel face the stand, the shifter sits on the -z side of the desk.
@@ -1622,16 +1665,192 @@ function frameShown() {   // fit the camera to the parts shown; one system on it
   if (b.isEmpty()) return;
   const c = b.getCenter(new THREE.Vector3()), r = Math.max(0.3, b.getSize(new THREE.Vector3()).length());
   const ld = only.size === 1 && LOOKDIR[[...only][0]];
-  const dir = ld ? V(ld).normalize() : camera.position.clone().sub(controls.target).normalize();
-  controls.target.copy(c); camera.position.copy(c.clone().add(dir.multiplyScalar(r * 1.55))); controls.update();
+  const dir = ld ? V(ld).normalize() : camDir();
+  go(c, c.clone().add(dir.multiplyScalar(r * 1.55)));
 }
 function zoomTo(s) {
   const hs = (s.route ? routeG.children : [...lab.children, ...rollG.children, ...arms.A.children, ...arms.B.children]).filter(h => h.userData.gid === s.g && (!s.arm || !h.userData.arm || h.userData.arm === s.arm));
   if (!hs.length) return;
   const b = new THREE.Box3(); hs.forEach(h => b.expandByObject(h));
   const c = b.getCenter(new THREE.Vector3()), r = Math.max(0.25, b.getSize(new THREE.Vector3()).length());
-  const dir = camera.position.clone().sub(controls.target).normalize();
-  controls.target.copy(c); camera.position.copy(c.clone().add(dir.multiplyScalar(r * 2.3))); controls.update();
+  const dir = camDir();
+  go(c, c.clone().add(dir.multiplyScalar(r * 2.3)));
+}
+
+// ------------------------------------------------------------------------------------------------ navigation
+// Camera moves are animated (go / flyTo); the keyboard and the on-screen pad turn, zoom and walk; the gizmo in the corner
+// shows the lab axes and snaps the view along one; full screen lays the toolbar and the panel over the viewer.
+let animCam = false, fly = null;
+function go(t, p) {
+  if (!animCam) { fly = null; controls.target.copy(t); camera.position.copy(p); controls.update(); return; }
+  fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: p.clone(), t1: t.clone(), s: performance.now(), dur: 650 };
+}
+const camDir = () => (fly ? fly.p1.clone().sub(fly.t1) : camera.position.clone().sub(controls.target)).normalize();
+function stepFly(now) {
+  if (!fly) return;
+  const k = Math.min(1, (now - fly.s) / fly.dur), e = 1 - (1 - k) ** 3;
+  camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e);
+  if (k >= 1) fly = null;
+}
+const held = new Set();                  // keys held down (keyboard and the pad's buttons)
+const KEYS = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, w: 1, a: 1, s: 1, d: 1, q: 1, e: 1, "+": 1, "=": 1, "-": 1, _: 1, PageUp: 1, PageDown: 1 };
+const sph = new THREE.Spherical(), UP = new THREE.Vector3(0, 1, 0);
+function stepKeys(dt) {
+  if (!held.size) return;
+  fly = null;
+  const fast = held.has("Shift") ? 3 : 1, off = camera.position.clone().sub(controls.target), dist = off.length();
+  // turn around the pivot
+  const da = (held.has("ArrowLeft") ? 1 : 0) - (held.has("ArrowRight") ? 1 : 0), dp = (held.has("ArrowDown") ? 1 : 0) - (held.has("ArrowUp") ? 1 : 0);
+  if (da || dp) {
+    sph.setFromVector3(off); sph.theta += da * dt * 1.3 * fast;
+    sph.phi = Math.max(0.02, Math.min(controls.maxPolarAngle, sph.phi + dp * dt * 0.9 * fast));
+    off.setFromSpherical(sph);
+  }
+  // zoom
+  const dz = (held.has("+") || held.has("=") || held.has("PageUp") ? 1 : 0) - (held.has("-") || held.has("_") || held.has("PageDown") ? 1 : 0);
+  if (dz) off.setLength(Math.max(controls.minDistance, Math.min(controls.maxDistance, dist * Math.exp(-dz * dt * 1.6 * fast))));
+  camera.position.copy(controls.target).add(off);
+  // walk: forward and sideways in the floor plane, up and down; speed grows with the distance to the pivot
+  const fw = (held.has("w") ? 1 : 0) - (held.has("s") ? 1 : 0), rt = (held.has("d") ? 1 : 0) - (held.has("a") ? 1 : 0), upm = (held.has("e") ? 1 : 0) - (held.has("q") ? 1 : 0);
+  if (fw || rt || upm) {
+    const f = controls.target.clone().sub(camera.position); f.y = 0;
+    if (f.lengthSq() < 1e-8) camera.getWorldDirection(f).setY(0);
+    f.normalize(); const r = new THREE.Vector3().crossVectors(f, UP);
+    const v = Math.max(0.5, dist * 0.8) * dt * fast;
+    const mv = f.multiplyScalar(fw * v).add(r.multiplyScalar(rt * v)).add(new THREE.Vector3(0, upm * v * 0.7, 0));
+    camera.position.add(mv); controls.target.add(mv);
+  }
+}
+function typing(e) { const t = e.target; return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) && t.type !== "checkbox" && t.type !== "range"; }
+document.addEventListener("keydown", e => {
+  if (!visible || typing(e) || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (k === "Shift") { held.add("Shift"); return; }
+  if (KEYS[k]) { held.add(k); e.preventDefault(); return; }
+  const VIEWS = ["iso", "beam", "side", "top", "racks", "gas", "desk"];
+  if (/^[1-7]$/.test(k)) { view(VIEWS[+k - 1]); return; }
+  if (k === "h" || k === "Home") { view("iso"); e.preventDefault(); return; }
+  if (k === "z") { sel ? zoomTo(sel) : frameShown(); return; }
+  if (k === "f") { setFull(!full); return; }
+  if (k === "l") { showLabels = !showLabels; setLabelVis(); renderTop(); return; }
+  if (k === "c") { showRoutes = !showRoutes; buildRoutes(); renderTop(); return; }
+  if (k === "r") { rollTarget = rollTarget ? 0 : Math.PI / 2; renderTop(); return; }
+  if (k === "?") { toggleHelp(); return; }
+  if (k === "Escape") {
+    const H = document.getElementById("m3help");
+    if (H && H.classList.contains("on")) toggleHelp(false);
+    else if (sel) { sel = null; recolor(); renderPanel(); }
+    else if (full) setFull(false);
+  }
+});
+document.addEventListener("keyup", e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; held.delete(k); if (k === "Shift") held.delete("Shift"); });
+addEventListener("blur", () => held.clear());
+// the pad: hold a button to keep turning or zooming
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest && e.target.closest("[data-m3hold]"); if (!b) return;
+  e.preventDefault(); held.add(b.dataset.m3hold); b.setPointerCapture && b.setPointerCapture(e.pointerId);
+  const up = () => { held.delete(b.dataset.m3hold); b.removeEventListener("pointerup", up); b.removeEventListener("pointercancel", up); };
+  b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
+});
+
+// The gizmo: the lab axes as seen from the camera (x right looking downstream, y up, z along the beam). Click an end to look
+// along that axis towards the pivot.
+const GZ = [[[1, 0, 0], "x", "#e5484d"], [[0, 1, 0], "y", "#30a46c"], [[0, 0, 1], "z", "#3e7bfa"]];
+let gzDots = [], gzQ = new THREE.Quaternion(0, 0, 0, 0), gzHover = -1;
+function drawGizmo(force) {
+  const cv = document.getElementById("m3gizmo"); if (!cv) return;
+  if (!force && gzQ.equals(camera.quaternion)) return;
+  gzQ.copy(camera.quaternion);
+  const dpr = Math.min(devicePixelRatio, 2), S = 96; if (cv.width !== S * dpr) { cv.width = cv.height = S * dpr; }
+  const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, S, S);
+  const inv = camera.quaternion.clone().invert(), C = S / 2, R = 31;
+  c.beginPath(); c.arc(C, C, 46, 0, 7); c.fillStyle = gzHover >= 0 ? "rgba(128,128,128,0.16)" : "rgba(128,128,128,0.09)"; c.fill();
+  gzDots = [];
+  for (const [lab, name, col] of GZ) for (const sgn of [1, -1]) {
+    const v = V(lab.map(x => x * sgn)).normalize().applyQuaternion(inv);
+    gzDots.push({ x: C + v.x * R, y: C - v.y * R, z: v.z, lab: lab.map(x => x * sgn), name: (sgn < 0 ? "−" : "") + name, col, pos: sgn > 0 });
+  }
+  gzDots.sort((a, b) => a.z - b.z);
+  const ink = cssv("--ink") || "#222";
+  gzDots.forEach((d, i) => {
+    if (d.pos) { c.strokeStyle = d.col; c.lineWidth = 2.2; c.beginPath(); c.moveTo(C, C); c.lineTo(d.x, d.y); c.stroke(); }
+    const hov = gzHover >= 0 && gzDots[gzHover] === d, r = d.pos ? 9 : 7;
+    c.beginPath(); c.arc(d.x, d.y, hov ? r + 2 : r, 0, 7);
+    c.fillStyle = d.pos ? d.col : "rgba(0,0,0,0)"; c.fill(); c.strokeStyle = d.col; c.lineWidth = 1.6; c.stroke();
+    if (!d.pos) { c.fillStyle = d.col; c.globalAlpha = 0.25; c.fill(); c.globalAlpha = 1; }
+    c.font = `bold ${d.pos ? 11 : 9}px Arial, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = d.pos ? "#fff" : ink;
+    c.fillText(d.name, d.x, d.y + 0.5);
+  });
+}
+function gizmoHit(e) {
+  const r = e.target.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  let best = -1, bd = 13;
+  gzDots.forEach((d, i) => { const dd = Math.hypot(d.x - x, d.y - y) - d.z * 2; if (dd < bd) { bd = dd; best = i; } });
+  return best;
+}
+function lookAlong(lab) {   // look from the lab direction `lab` towards the pivot
+  const t = fly ? fly.t1.clone() : controls.target.clone(), dist = (fly ? fly.p1.distanceTo(fly.t1) : camera.position.distanceTo(controls.target));
+  const d = V(lab).normalize();
+  if (d.y > 0.99) d.set(0, 1, 0.002).normalize();          // straight down: OrbitControls needs a hair off the pole
+  if (d.y < -0.5) d.set(0, -0.02, 1).normalize();           // never from below the floor
+  go(t, t.clone().add(d.multiplyScalar(dist)));
+}
+
+// The heads-up display: full screen, help, show/hide the floating toolbar and panel, the pad and the gizmo.
+function addHud() {
+  const tr = document.createElement("div"); tr.className = "m3hud tr";
+  tr.innerHTML = `<button class="m3ib m3only-full" data-m3fold="top" title="Show or hide the toolbar" aria-label="Toolbar">☰</button>
+    <button class="m3ib m3only-full" data-m3fold="panel" title="Show or hide the side panel" aria-label="Side panel">▤</button>
+    <button class="m3ib" data-m3full title="Full screen (F)" aria-label="Full screen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+    <button class="m3ib" data-m3help title="How to move around (?)" aria-label="Help">?</button>`;
+  const br = document.createElement("div"); br.className = "m3hud br";
+  const pb = (k, t, h) => `<button class="m3ib" data-m3hold="${k}" title="${h}" aria-label="${h}">${t}</button>`;
+  br.innerHTML = `<div class="m3pad m3glass"><span></span>${pb("ArrowUp", "▲", "Turn up (↑)")}<span></span>
+      ${pb("ArrowLeft", "◀", "Turn left (←)")}<button class="m3ib" data-m3view="iso" title="Home view (H)" aria-label="Home view">⌂</button>${pb("ArrowRight", "▶", "Turn right (→)")}
+      <span></span>${pb("ArrowDown", "▼", "Turn down (↓)")}<span></span></div>
+    <div class="m3zoom m3glass">${pb("+", "+", "Zoom in (+)")}${pb("-", "−", "Zoom out (−)")}<button class="m3ib" data-m3view="fit" title="Fit what is shown (Z)" aria-label="Fit">⤢</button></div>`;
+  const bl = document.createElement("div"); bl.className = "m3hud bl";
+  bl.innerHTML = `<canvas id="m3gizmo" title="Lab axes: x right looking downstream, y up, z along the beam. Click an axis to look along it."></canvas>`;
+  const help = document.createElement("div"); help.className = "m3help m3glass"; help.id = "m3help";
+  help.innerHTML = `<h4>Moving around</h4><table>
+    <tr><td>Drag</td><td>turn around the pivot</td></tr>
+    <tr><td>Right-drag, or Shift-drag</td><td>slide sideways</td></tr>
+    <tr><td>Scroll, pinch</td><td>zoom towards the pointer</td></tr>
+    <tr><td><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></td><td>turn</td></tr>
+    <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>walk forward, left, back, right</td></tr>
+    <tr><td><kbd>Q</kbd> <kbd>E</kbd></td><td>down, up</td></tr>
+    <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>zoom (hold Shift to go faster)</td></tr>
+    <tr><td>Click</td><td>a part: its items in the panel</td></tr>
+    <tr><td>Double-click</td><td>a part: fly to it; the floor: move the pivot there</td></tr>
+    <tr><td><kbd>Z</kbd></td><td>zoom to the part chosen, or fit all</td></tr>
+    <tr><td><kbd>H</kbd>, <kbd>1</kbd>–<kbd>7</kbd></td><td>home; the views 3D, beam, side, top, racks, gas, desk</td></tr>
+    <tr><td><kbd>F</kbd></td><td>full screen</td></tr>
+    <tr><td><kbd>R</kbd> <kbd>L</kbd> <kbd>C</kbd></td><td>roll the stand; labels; cables</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>close this, drop the choice, leave full screen</td></tr>
+    <tr><td>Gizmo</td><td>bottom left: click x, y or z to look along it</td></tr></table>`;
+  box.append(tr, br, bl, help);
+  const gz = document.getElementById("m3gizmo");
+  gz.addEventListener("pointermove", e => { const h = gizmoHit(e); if (h !== gzHover) { gzHover = h; drawGizmo(true); } });
+  gz.addEventListener("pointerleave", () => { gzHover = -1; drawGizmo(true); });
+  gz.addEventListener("click", e => { const h = gizmoHit(e); if (h >= 0) lookAlong(gzDots[h].lab); });
+}
+function toggleHelp(on) { const H = document.getElementById("m3help"); if (H) H.classList.toggle("on", on); syncHud(); }
+
+let full = false;
+function setFull(on) {
+  const P = document.getElementById("p-model"); if (!P || on === full) return;
+  full = on; P.classList.toggle("m3full", on); document.body.style.overflow = on ? "hidden" : "";
+  const de = document.documentElement;
+  if (on && de.requestFullscreen && !document.fullscreenElement) de.requestFullscreen().catch(() => {});
+  if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  syncHud(); requestAnimationFrame(resize);
+}
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && full) setFull(false); });
+function syncHud() {
+  const P = document.getElementById("p-model"), H = document.getElementById("m3help"); if (!P) return;
+  const pr = (sel, on) => { const b = P.querySelector(sel); if (b) b.setAttribute("aria-pressed", String(on)); };
+  pr("[data-m3full]", full); pr("[data-m3help]", !!(H && H.classList.contains("on")));
+  pr('[data-m3fold="top"]', !P.classList.contains("notop")); pr('[data-m3fold="panel"]', !P.classList.contains("nopanel"));
 }
 
 // ------------------------------------------------------------------------------------------------ picking
@@ -1668,7 +1887,8 @@ function init() {
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(40, 1, 0.02, 60);
   controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = 0.12;
-  controls.maxPolarAngle = Math.PI * 0.495;
+  controls.maxPolarAngle = Math.PI * 0.495; controls.zoomToCursor = true; controls.minDistance = 0.08; controls.maxDistance = 22;
+  controls.zoomSpeed = 1.2; controls.addEventListener("start", () => { fly = null; });
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a80, 1.4));
   const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(2.5, 4, 3); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 0.5, far: 16 }); sun.shadow.bias = -0.0004;
@@ -1690,6 +1910,7 @@ function init() {
   if (q.get("m3faint") === "1") faintRest = true;
   if (q.get("m3explode")) explode = Math.max(0, Math.min(1, +q.get("m3explode") || 0));
   build(); view(q.get("m3view") || "iso"); if (only.size && !q.get("m3view")) frameShown(); renderTop();
+  addHud(); animCam = true; if (q.get("m3full") === "1") setFull(true);
   const qs0 = q.get("m3sel"); if (qs0 && (GROUP[qs0] || ROUTE[qs0])) { sel = { g: qs0, arm: GROUP[qs0] && GROUP[qs0].frame === "arm" ? "B" : null, route: !!ROUTE[qs0] }; recolor(); renderPanel(); zoomTo(sel); }
 
   let down = null;
@@ -1698,9 +1919,16 @@ function init() {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
     const p = pick(e);
     sel = p && !(sel && sel.g === p.g && sel.arm === p.arm) ? p : null;
-    dvItem = null; recolor(); renderPanel();
+    if (sel && full) document.getElementById("p-model").classList.remove("nopanel");
+    dvItem = null; recolor(); renderPanel(); syncHud();
   });
-  renderer.domElement.addEventListener("dblclick", e => { const p = pick(e); if (p) zoomTo(p); });
+  renderer.domElement.addEventListener("dblclick", e => {
+    const p = pick(e); if (p) { zoomTo(p); return; }
+    // the floor: move the pivot there, keeping the angle and distance
+    const hit = new THREE.Vector3(); if (!ray.ray.intersectPlane(new THREE.Plane(UP, M.beam_h * MM), hit)) return;
+    const off = (fly ? fly.p1.clone().sub(fly.t1) : camera.position.clone().sub(controls.target));
+    hit.y = Math.max(hit.y, -M.beam_h * MM + 0.3); go(hit, hit.clone().add(off));
+  });
   const tip = document.getElementById("tip");
   renderer.domElement.addEventListener("pointermove", e => {
     if (e.buttons) { tip.style.display = "none"; return; }
@@ -1742,13 +1970,17 @@ function loop() {
     roll += Math.sign(rollTarget - roll) * Math.min(Math.abs(rollTarget - roll), dt * 1.6);
     applyRoll(); buildRoutes();
   }
-  controls.update(); renderer.render(scene, camera); lrend.render(scene, camera);
+  stepFly(now); stepKeys(dt);
+  controls.update(); renderer.render(scene, camera); lrend.render(scene, camera); drawGizmo();
 }
 
 // ------------------------------------------------------------------------------------------------ events and API
 document.addEventListener("click", e => {
   const t = e.target; let b;
   if (!t.closest || !t.closest("#p-model")) return;
+  if (t.closest("[data-m3full]")) { setFull(!full); return; }
+  if (t.closest("[data-m3help]")) { toggleHelp(); return; }
+  if ((b = t.closest("[data-m3fold]"))) { document.getElementById("p-model").classList.toggle(b.dataset.m3fold === "top" ? "notop" : "nopanel"); syncHud(); requestAnimationFrame(resize); return; }
   if ((b = t.closest("[data-m3roll]"))) { rollTarget = b.dataset.m3roll === "1" ? Math.PI / 2 : 0; renderTop(); return; }
   if ((b = t.closest("[data-m3col]"))) { colorBy = b.dataset.m3col; recolor(); renderTop(); renderPanel(); return; }
   if ((b = t.closest("[data-m3view]"))) { view(b.dataset.m3view); return; }
@@ -1785,7 +2017,7 @@ window.M3 = {
     renderTop(); renderPanel(); resize();
     const L = document.getElementById("m3load"); if (L) L.remove();
   },
-  hide() { visible = false; const tip = document.getElementById("tip"); if (tip) tip.style.display = "none"; },
+  hide() { visible = false; held.clear(); setFull(false); const tip = document.getElementById("tip"); if (tip) tip.style.display = "none"; },
   refresh() { if (!inited) return; if (builtCfg !== cfg) { builtCfg = cfg; sel = null; build(); } renderTop(); renderPanel(); },
   panel() { renderPanel(); },
   theme() { if (inited) { themeColors(scene.userData.floor, scene.userData.grid); matCache.clear(); faceMats.clear(); recolor(); } },
