@@ -925,6 +925,11 @@ function jump(id) {
   setTab("items", false); renderAll(); history.replaceState(null, "", "#it-" + id);
   const el = $("it-" + id); if (el) el.scrollIntoView({ block: "center" });
 }
+function scrollToSec(id) { // the section header just below the sticky tabs and toolbar
+  const el = $("sec-" + id); if (!el) return;
+  const sticky = ($("tabs") ? $("tabs").offsetHeight : 0) + ($("toolbar") && getComputedStyle($("toolbar")).position === "sticky" ? $("toolbar").offsetHeight : 0);
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - sticky - 10 });
+}
 function setCfg(c) { cfg = c; store.set("cfg", c); if (openItem && !per(ITEM[openItem])) openItem = null; renderAll(); }
 document.addEventListener("click", e => {
   const t = e.target;
@@ -934,7 +939,7 @@ document.addEventListener("click", e => {
   if ((b = t.closest("[data-copy]"))) { copyOrg(b.dataset.copy); b.textContent = "✓ Copied"; return; }
   if ((b = t.closest("[data-secview]"))) { secView = b.dataset.secview; store.set("secview2", secView); renderOverview(); return; }
   if ((b = t.closest("[data-secsort]"))) { secSort = b.dataset.secsort; store.set("secsort", secSort); renderOverview(); return; }
-  if ((b = t.closest("[data-gosec]"))) { collapsed.delete(b.dataset.gosec); setTab("items"); renderItems(); const el = $("sec-" + b.dataset.gosec); if (el) el.scrollIntoView({ block: "start" }); return; }
+  if ((b = t.closest("[data-gosec]"))) { collapsed.delete(b.dataset.gosec); setTab("items"); renderItems(); scrollToSec(b.dataset.gosec); return; }
   if ((b = t.closest("[data-dvback]"))) { dvSelect(null); return; }
   if ((b = t.closest("[data-dvit]"))) { dvItem = dvItem === b.dataset.dvit ? null : b.dataset.dvit; $("dvpanel").innerHTML = dvPanelHTML(); return; }
   if ((b = t.closest("[data-dv]"))) { dvSelect(b.dataset.dv); return; }
@@ -949,7 +954,7 @@ document.addEventListener("click", e => {
   if (t.closest("#clearf")) { fHow.clear(); fOpen = false; fUp = true; q = ""; renderItems(); return; }
   if ((b = t.closest("[data-jump]"))) { e.preventDefault(); jump(b.dataset.jump); return; }
   if ((b = t.closest("[data-sechead]"))) { const id = b.dataset.sechead; collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id); store.set("collapsed", [...collapsed]); renderItems(); return; }
-  if ((b = t.closest("tr[data-sec]"))) { collapsed.delete(b.dataset.sec); setTab("items"); renderItems(); const el = $("sec-" + b.dataset.sec); if (el) el.scrollIntoView({ block: "start" }); return; }
+  if ((b = t.closest("tr[data-sec]"))) { collapsed.delete(b.dataset.sec); setTab("items"); renderItems(); scrollToSec(b.dataset.sec); return; }
   if (t.closest(".idet")) return;
   if ((b = t.closest(".irow"))) { openItem = openItem === b.dataset.it ? null : b.dataset.it; renderItems(); return; }
 });
