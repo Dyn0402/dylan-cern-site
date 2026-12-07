@@ -446,16 +446,16 @@ function renderOverview() {
     <h2>Progress and cash by section</h2>
     <div class="card">
       <div class="legend"><span><i style="background:var(--s1)"></i>cash needed for the test</span><span><i style="background:var(--s4)"></i>optional upgrades</span>
-        <span class="muted">Bars show the central estimate. Hover for the range.</span></div>
+        <span class="muted">Bars and numbers are central estimates. Hover for the range. The upgrades are not in the needed total.</span></div>
       <div class="tscroll"><table>
-        <thead><tr><th>Section</th><th>Items</th><th>Secured</th><th style="width:38%">Cash</th><th class="num">Central</th><th class="num">If loans fail</th></tr></thead>
+        <thead><tr><th>Section</th><th>Items</th><th>Secured</th><th style="width:38%">Cash</th><th class="num">Needed</th><th class="num">Optional upgrades</th><th class="num">If loans fail</th></tr></thead>
         <tbody>${secRows.map(([sec, l, x]) => `<tr style="cursor:pointer" data-sec="${sec.id}">
           <td><b>${esc(sec.name)}</b></td><td>${x.n}</td>
           <td><span class="prog" title="${x.ok} secured, ${x.wait} asked, ${x.n - x.ok - x.wait} to do" style="display:inline-flex;vertical-align:middle"><i class="p-ok" style="width:${100 * x.ok / x.n}%"></i><i class="p-wait" style="width:${100 * x.wait / x.n}%"></i></span> <span class="small muted">${x.ok}/${x.n}</span></td>
           <td><div class="bars" style="grid-template-columns:1fr"><div class="trk" data-tip="${esc(sec.name)}: needed ${eur(x.need)} (${eur(x.needLo)} to ${eur(x.needHi)}); upgrades ${eur(x.up)} (${eur(x.upLo)} to ${eur(x.upHi)})">
             ${x.need ? `<i style="background:var(--s1);width:${100 * x.need / maxE}%"></i>` : ""}${x.up ? `<i style="background:var(--s4);width:${100 * x.up / maxE}%"></i>` : ""}</div></div></td>
-          <td class="num">${eur(x.need + x.up)}</td><td class="num muted">${x.fb ? "+" + eur(x.fb) : ""}</td></tr>`).join("")}
-          <tr class="tot"><td>Total</td><td>${s.n}</td><td><span class="small">${s.ok}/${s.n}</span></td><td></td><td class="num">${eur(s.need + s.up)}</td><td class="num">+${eur(s.fb)}</td></tr>
+          <td class="num">${eur(x.need)}</td><td class="num muted">${x.up ? eur(x.up) : ""}</td><td class="num muted">${x.fb ? "+" + eur(x.fb) : ""}</td></tr>`).join("")}
+          <tr class="tot"><td>Total</td><td>${s.n}</td><td><span class="small">${s.ok}/${s.n}</span></td><td></td><td class="num">${eur(s.need)}</td><td class="num">${eur(s.up)}</td><td class="num">+${eur(s.fb)}</td></tr>
         </tbody></table></div>
     </div>
     <h2>Open questions on the list</h2>
