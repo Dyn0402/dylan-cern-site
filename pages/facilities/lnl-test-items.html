@@ -144,6 +144,63 @@ input[type=search] { min-width: 230px; flex: 1 1 230px; max-width: 360px; }
   .sechead { grid-template-columns: 20px minmax(0, 1fr) auto; } .sechead .prog { display: none; }
   .toolbar { position: static; }
 }
+/* detector view */
+.dvgrid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 14px; align-items: start; }
+.dvbox { background: var(--surface); border: 1px solid var(--grid); border-radius: 12px; padding: 8px; }
+#dvsvg { width: 100%; height: auto; display: block; }
+#dvsvg text { font-family: var(--f-body); }
+#dvsvg .hot { cursor: pointer; outline: none; transition: opacity .15s; }
+#dvsvg .hot .hl { transition: stroke-width .12s; }
+#dvsvg .hot:hover .hl, #dvsvg .hot:focus-visible .hl { stroke-width: 2.6; }
+#dvsvg .hot.on .hl { stroke: var(--accent); stroke-width: 3; }
+#dvsvg.sel .hot:not(.on) { opacity: 0.42; }
+#dvsvg.sel .hot:not(.on):hover { opacity: 0.8; }
+.dvpanel { background: var(--surface); border: 1px solid var(--grid); border-radius: 12px; padding: 14px 16px; position: sticky; top: 52px; max-height: calc(100vh - 64px); overflow-y: auto; }
+.dvpanel h2 { margin: 0 0 2px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+.dvpanel h2 .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.dvpanel .blurb { color: var(--ink-2); font-size: 13.5px; margin: 0 0 10px; }
+.dvstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; }
+.dvstats > div { background: var(--panel); border: 1px solid var(--grid); border-radius: 10px; padding: 6px 10px; }
+.dvstats .k { font-size: 11.5px; color: var(--muted); }
+.dvstats .v { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.dvgh { font-size: 11.5px; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 12px 0 4px; display: flex; justify-content: space-between; }
+.dvit { border-top: 1px solid var(--grid); }
+.dvit > .r { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; padding: 7px 4px; cursor: pointer; align-items: baseline; font-size: 13.5px; border-radius: 6px; }
+.dvit > .r:hover { background: var(--hover); }
+.dvit.open > .r { background: var(--accent-wash); }
+.dvit .r .ic { text-align: center; font-weight: 700; font-size: 12.5px; }
+.dvit .r .ic.ok { color: var(--good-ink); } .dvit .r .ic.wait { color: var(--warn-ink); } .dvit .r .ic.todo { color: var(--muted); } .dvit .r .ic.open { color: var(--critical-ink); }
+.dvit .r .nm { font-weight: 600; }
+.dvit .r .nm span { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.dvit .r .c { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dvit .r .c span { display: block; color: var(--muted); font-size: 11.5px; }
+.dvit.up .r .nm, .dvit.up .r .c b { color: var(--ink-2); }
+.dvdet { padding: 4px 4px 12px 30px; font-size: 13px; }
+.dvdet dl { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 3px 10px; margin: 4px 0 0; }
+.dvdet dt { color: var(--muted); font-size: 12px; } .dvdet dd { margin: 0; }
+.dvdet .ask { background: var(--warn-wash); border-radius: 8px; padding: 5px 9px; margin-top: 8px; }
+.dvdet .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.dvsec { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 9px; align-items: center; padding: 7px 4px; border-top: 1px solid var(--grid); cursor: pointer; font-size: 13.5px; border-radius: 6px; }
+.dvsec:hover { background: var(--hover); }
+.dvsec i { width: 10px; height: 10px; border-radius: 3px; display: block; }
+.dvsec .c { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.dvsec .c span { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.dvcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+.dvcard { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--grid); border-left: 4px solid var(--c); border-radius: 10px; padding: 9px 12px; cursor: pointer; color: var(--ink); transition: opacity .15s; }
+.dvcard svg { color: var(--c); }
+.dvcard:hover { border-color: var(--axis); border-left-color: var(--c); background: var(--hover); }
+.dvcard.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); border-left-color: var(--c); }
+.dvcards.sel .dvcard:not(.on) { opacity: 0.55; }
+.dvcard .t b { display: block; font-size: 14px; }
+.dvcard .t span { display: block; font-size: 12px; color: var(--muted); line-height: 1.35; }
+.dvcard .c { text-align: right; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.dvcard .c b { font-size: 14.5px; }
+.dvcard .c span:last-child { font-size: 11px; color: var(--muted); }
+.dvcard .prog { width: 56px; height: 5px; }
+.dvtop { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 10px; }
+.dvsum { font-size: 13.5px; color: var(--ink-2); }
+.dvsum b { color: var(--ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .dvgrid { grid-template-columns: 1fr; } .dvpanel { position: static; max-height: none; } }
 /* comments */
 .cmts { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
 .cmt { border: 1px solid var(--grid); border-radius: 10px; padding: 7px 10px; background: var(--surface); font-size: 13.5px; }
@@ -192,6 +249,7 @@ tr.tot td { font-weight: 650; border-top: 2px solid var(--axis); }
 .empty { padding: 26px; text-align: center; color: var(--muted); }
 mark { background: var(--warn-wash); color: inherit; border-radius: 3px; }
 @media print {
+  .dvpanel { position: static; max-height: none; }
   .tabs, .toolbar, .headbtns, .acts, .btn, dialog { display: none !important; }
   .pane { display: block !important; } .secbody { display: block !important; }
   html, body { background: #fff; font-size: 12px; } .sec, .card { break-inside: avoid; }
@@ -218,6 +276,7 @@ mark { background: var(--warn-wash); color: inherit; border-radius: 3px; }
   <div class="tabs" role="tablist" id="tabs"></div>
 
   <section class="pane" id="p-overview"></section>
+  <section class="pane" id="p-view"></section>
 
   <section class="pane" id="p-items">
     <div class="toolbar" id="toolbar"></div>
@@ -390,7 +449,7 @@ function sums(items) {
 }
 
 // ---------------------------------------------------------------- render: tabs, header
-const TABS = [["overview", "Overview"], ["items", "Items"], ["who", "Who brings what"], ["cables", "Cabling"], ["budget", "Budget"], ["cm", "Comments"]];
+const TABS = [["overview", "Overview"], ["view", "Detector view"], ["items", "Items"], ["who", "Who brings what"], ["cables", "Cabling"], ["budget", "Budget"], ["cm", "Comments"]];
 function setTab(t, push) {
   tab = TABS.some(x => x[0] === t) ? t : "overview";
   document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + tab));
@@ -429,6 +488,7 @@ function renderOverview() {
       <div class="card">
         <h3 style="margin-top:0">How to use this page</h3>
         <ul class="small" style="margin:0;padding-left:18px;color:var(--ink-2)">
+          <li><b>Detector view</b> draws the set-up. Click a detector, a rack or a service to see what it needs and what it costs.</li>
           <li><b>Items</b> lists everything the test needs, by section. Click a line for the count, the price basis and the open question.</li>
           <li>If you have an item or can lend it, press <b>✋ I have this</b> on its line. If a number or a price is wrong, press <b>💬 Comment</b>.</li>
           <li><b>Who brings what</b> is the same list sorted by lender, to check what is asked of you.</li>
@@ -460,6 +520,171 @@ function renderOverview() {
     </div>
     <h2>Open questions on the list</h2>
     <div class="card"><ul class="small" style="margin:0;padding-left:18px">${(DATA.open || []).map(o => `<li><b>${esc(o.who)}:</b> ${esc(o.q)}</li>`).join("") || "<li>None.</li>"}</ul></div>`;
+}
+
+// ---------------------------------------------------------------- render: detector view
+// Beam's-eye view of the horizontal pair (the beam configuration), arm A on the left and arm B on the right. The arm
+// layers are to scale (MX17_Full_Geant SimConfig.hh; the liquid as in liquid/LIQUID_PLAN.md: 55 x 55 x 8 cm right behind
+// the wall, PMTs at both ends). The PMTs, the stand, the gas and the racks are schematic.
+let dvSec = null, dvItem = null;
+const SECCOL = { mm: "--s1", dream: "--s1", walls: "--s3", calo: "--s2", target: "--s8", gas: "--s4", slow: "--s5", mech: "--muted",
+  trig: "--s7", daq: "--s7", power: "--s6", cab: "--muted", bench: "--s4", log: "--muted" };
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const DVIC = {
+  dream: '<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/>',
+  power: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  trig: '<path d="M4 5h7a7 7 0 0 1 0 14H4z"/><path d="M1 9h3M1 15h3M18 12h5"/>',
+  daq: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  cab: '<path d="M3 20c4 0 4-8 9-8s5-8 9-8"/><circle cx="3" cy="20" r="1.6"/><circle cx="21" cy="4" r="1.6"/>',
+  bench: '<path d="M9 2h6M10 2v6L4 20a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 8V2"/><path d="M7 15h10"/>',
+  log: '<path d="M1 6h13v10H1zM14 9h4l4 4v3h-8z"/><circle cx="5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+};
+const DVSUB = { dream: "4 FEUs + TCM on loan from CEA, DAQ PC", power: "HV for chambers and PMTs, DREAM LV", trig: "N1081B logic units, timer, NIM bins",
+  daq: "Scintillator digitizers, network", cab: "LEMO cables, adapters, splitters", bench: "Gas test, cosmic bench, prototype bar", log: "Transport, safety, tools, travel" };
+
+function drawView() {
+  const SC = 5.4, CX = 292, CY = 300, o = [];
+  const col = id => cssv(SECCOL[id] || "--muted");
+  const secSums = Object.fromEntries(DATA.sections.map(sec => [sec.id, sums(active().filter(it => it.sec === sec.id))]));
+  const tipOf = id => { const x = secSums[id]; return `${SEC[id].name}: ${eur(x.need)} needed${x.up ? ", " + eur(x.up) + " optional upgrades" : ""}; ${x.ok} of ${x.n} items secured. Click for the items.`; };
+  const hot = (id, inner) => `<g class="hot${dvSec === id ? " on" : ""}" data-dv="${id}" data-tip="${esc(tipOf(id))}" tabindex="0" role="button" aria-label="${esc(SEC[id].name)}">${inner}</g>`;
+  // arm frame -> screen: r radial (cm, outward), x tangential (cm, up). side = -1 for arm A (left), +1 for B (right)
+  const R = (side, r0, r1, x0, x1, a) => { const xs = [CX + side * r0 * SC, CX + side * r1 * SC].sort((p, q) => p - q);
+    return `<rect x="${xs[0].toFixed(1)}" y="${(CY - x1 * SC).toFixed(1)}" width="${(xs[1] - xs[0]).toFixed(1)}" height="${((x1 - x0) * SC).toFixed(1)}" ${a}/>`; };
+  const fillA = (id, op, extra = "") => `class="hl" fill="${col(id)}" fill-opacity="${op}" stroke="${col(id)}" stroke-width="1.4" ${extra}`;
+  const liquid = cfg !== "plast", big = cfg === "liq3";
+  const G = { mm0: 20.4, mmD: 3.04, mmU: 20, w0: 31.4, wD: 3.5, wU: 25, l0: 35.4, lD: 8, lU: 27.5, p0: 41.2, pD: 2, pU: 20 };
+  const pmt = (side, rc, xEnd, dir, d) => { // a PMT on its base, pointing along the tangential direction from xEnd
+    const L = 9, hw = d / 2;
+    return R(side, rc - hw, rc + hw, dir > 0 ? xEnd : xEnd - L * 0.55, dir > 0 ? xEnd + L * 0.55 : xEnd, `class="hl" fill="${col("calo")}" fill-opacity="0.55" stroke="${col("calo")}" stroke-width="1.2" rx="2"`)
+      + R(side, rc - hw * 0.55, rc + hw * 0.55, dir > 0 ? xEnd + L * 0.55 : xEnd - L, dir > 0 ? xEnd + L : xEnd - L * 0.55, `fill="${col("calo")}" fill-opacity="0.3" stroke="${col("calo")}" stroke-width="1"`); };
+  // stand (behind everything): base, feet and two struts
+  const yB = CY + 44 * SC;
+  o.push(hot("mech", `<rect class="hl" x="${CX - 44 * SC}" y="${yB}" width="${88 * SC}" height="13" rx="4" fill="${col("mech")}" fill-opacity="0.18" stroke="${col("mech")}" stroke-width="1.4"/>`
+    + [-1, 1].map(sd => `<rect x="${CX + sd * 36 * SC - 4}" y="${CY + 28 * SC}" width="8" height="${yB - CY - 28 * SC}" fill="${col("mech")}" fill-opacity="0.25"/>`
+      + `<circle cx="${CX + sd * 38 * SC}" cy="${yB + 19}" r="6" fill="none" stroke="${col("mech")}" stroke-width="1.4"/>`).join("")
+    + `<text x="${CX}" y="${yB + 34}" text-anchor="middle" font-size="12.5" fill="${cssv("--ink-2")}">Two-arm stand, rolls by 90° · <tspan font-weight="650" fill="${cssv("--ink")}">${eur(secSums.mech.need)}</tspan></text>`));
+  for (const [side, nm] of [[-1, "A"], [1, "B"]]) {
+    // Micromegas with the M1 cards at its ends
+    o.push(hot("mm", R(side, G.mm0, G.mm0 + G.mmD, -G.mmU, G.mmU, fillA("mm", 0.3))
+      + [-1, 1].map(e => R(side, G.mm0 - 1, G.mm0 + 4.5, e > 0 ? G.mmU + 0.6 : -G.mmU - 4.6, e > 0 ? G.mmU + 4.6 : -G.mmU - 0.6, `fill="${col("mm")}" fill-opacity="0.7" rx="1.5"`)).join("")));
+    // SiPM wall, 20 bars
+    let bars = R(side, G.w0, G.w0 + G.wD, -G.wU, G.wU, fillA("walls", 0.18));
+    for (let i = 1; i < 20; i++) { const y = CY - (-G.wU + i * 2.5) * SC; const xs = [CX + side * G.w0 * SC, CX + side * (G.w0 + G.wD) * SC];
+      bars += `<line x1="${xs[0]}" x2="${xs[1]}" y1="${y}" y2="${y}" stroke="${col("walls")}" stroke-width="0.7" opacity="${i <= 2 || i >= 18 ? 0.25 : 0.65}"/>`; }
+    o.push(hot("walls", bars));
+    // energy detector: the liquid bars or the two small plastics, with their PMTs
+    if (liquid) {
+      const d = big ? 7.6 : 5.1, rc = G.l0 + G.lD / 2;
+      o.push(hot("calo", R(side, G.l0, G.l0 + G.lD, -G.lU, G.lU, fillA("calo", 0.22))
+        + `<text x="${CX + side * rc * SC}" y="${CY}" text-anchor="middle" font-size="11" fill="${col("calo")}" font-weight="650" transform="rotate(${-90 * side} ${CX + side * rc * SC} ${CY})">${big ? "3" : "2"} bars</text>`
+        + pmt(side, rc, G.lU, 1, d) + pmt(side, rc, -G.lU, -1, d)));
+    } else {
+      const rc = G.p0 + G.pD / 2;
+      o.push(hot("calo", R(side, G.p0, G.p0 + G.pD, 0.15, G.pU + 0.15, fillA("calo", 0.4)) + R(side, G.p0, G.p0 + G.pD, -G.pU - 0.15, -0.15, fillA("calo", 0.4))
+        + pmt(side, rc, G.pU + 0.15, 1, 5.1) + pmt(side, rc, -G.pU - 0.15, -1, 5.1)));
+    }
+    // arm letter, on the inner side of the chamber
+    o.push(`<text x="${CX + side * 15 * SC}" y="${CY + 6}" text-anchor="middle" font-size="19" font-weight="700" fill="${cssv("--ink-2")}">${nm}</text>`);
+  }
+  // target, beam pipe and the γ monitor
+  o.push(hot("target", `<circle class="hl" cx="${CX}" cy="${CY}" r="${3.2 * SC}" fill="${cssv("--panel")}" stroke="${col("target")}" stroke-width="1.8"/>`
+    + `<circle cx="${CX}" cy="${CY}" r="7" fill="none" stroke="${col("target")}" stroke-width="1.6"/><circle cx="${CX}" cy="${CY}" r="2.4" fill="${col("target")}"/>`
+    + `<rect x="${CX - 11}" y="${CY + 9 * SC}" width="22" height="14" rx="3" fill="${col("target")}" fill-opacity="0.25" stroke="${col("target")}" stroke-width="1.2"/>`
+    + `<text x="${CX}" y="${CY + 9 * SC + 30}" text-anchor="middle" font-size="12" fill="${cssv("--muted")}">γ monitor</text>`
+    + `<text x="${CX}" y="${CY - 4.6 * SC}" text-anchor="middle" font-size="12.5" fill="${cssv("--ink-2")}" stroke="${cssv("--surface")}" stroke-width="3" paint-order="stroke">target, beam ⊙</text>`));
+  // labels with leader lines, for arm A's layers
+  const lab = (id, r, xTop, y, txt) => { const x = CX - r * SC;
+    o.push(`<g class="hot${dvSec === id ? " on" : ""}" data-dv="${id}" data-tip="${esc(tipOf(id))}"><line x1="${x}" x2="${x}" y1="${CY - xTop * SC - 3}" y2="${y + 5}" stroke="${cssv("--axis")}" stroke-width="1"/>`
+      + `<circle cx="${x}" cy="${y + 5}" r="2.5" fill="${col(id)}"/>`
+      + `<text x="${x + 7}" y="${y + 9}" font-size="14" fill="${cssv("--ink")}" font-weight="600">${esc(txt)} <tspan font-weight="400" fill="${cssv("--ink-2")}">${eur(secSums[id].need)}</tspan></text></g>`); };
+  lab("calo", liquid ? G.l0 + G.lD / 2 : G.p0 + G.pD / 2, liquid ? G.lU + 9 : G.pU + 9, 14, liquid ? `Liquid calorimeter, ${big ? 12 : 8} PMTs` : "Small plastics, 4 PMTs");
+  lab("walls", G.w0 + G.wD / 2, G.wU, 44, "SiPM walls");
+  lab("mm", G.mm0 + G.mmD / 2, G.mmU + 4.6, 74, "Micromegas + M1 cards");
+  // gas bottles and lines, slow-control sensors (schematic)
+  const gx = 560, gy = 420, gc = col("gas");
+  o.push(hot("gas", [0, 1].map(i => `<rect class="hl" x="${gx + i * 26}" y="${gy}" width="20" height="74" rx="9" fill="${gc}" fill-opacity="0.22" stroke="${gc}" stroke-width="1.4"/><rect x="${gx + i * 26 + 6}" y="${gy - 9}" width="8" height="10" fill="${gc}" fill-opacity="0.6"/>`).join("")
+    + `<path d="M ${gx + 10} ${gy - 9} V ${gy - 24} H ${CX + (G.mm0 + 1.5) * SC} V ${CY + (G.mmU) * SC}" fill="none" stroke="${gc}" stroke-width="1.3" stroke-dasharray="4 3"/>`
+    + `<path d="M ${CX + (G.mm0 + 1.5) * SC} ${gy - 24} H ${CX - (G.mm0 + 1.5) * SC} V ${CY + (G.mmU) * SC}" fill="none" stroke="${gc}" stroke-width="1.3" stroke-dasharray="4 3"/>`
+    + `<text x="${gx + 23}" y="${gy + 92}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${cssv("--ink")}">Gas</text>`
+    + `<text x="${gx + 23}" y="${gy + 107}" text-anchor="middle" font-size="12" fill="${cssv("--ink-2")}">${eur(secSums.gas.need)}</text>`));
+  o.push(hot("slow", `<rect class="hl" x="${gx - 4}" y="${gy - 92}" width="60" height="40" rx="7" fill="${col("slow")}" fill-opacity="0.14" stroke="${col("slow")}" stroke-width="1.4"/>`
+    + `<circle cx="${gx + 10}" cy="${gy - 72}" r="5" fill="none" stroke="${col("slow")}" stroke-width="1.4"/><path d="M ${gx + 22} ${gy - 78} h 24 M ${gx + 22} ${gy - 70} h 18" stroke="${col("slow")}" stroke-width="1.4"/>`
+    + `<text x="${gx + 26}" y="${gy - 100}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${cssv("--ink")}">Sensors <tspan font-weight="400" fill="${cssv("--ink-2")}">${eur(secSums.slow.need)}</tspan></text>`));
+  // scale bar
+  o.push(`<line x1="16" y1="600" x2="${16 + 10 * SC}" y2="600" stroke="${cssv("--muted")}" stroke-width="2"/><text x="16" y="590" font-size="11.5" fill="${cssv("--muted")}">10 cm · beam into the page</text>`);
+  return o.join("");
+}
+
+function dvCards(ids) {
+  return ids.map(id => { const l = active().filter(it => it.sec === id); if (!l.length) return ""; const x = sums(l);
+    return `<button class="dvcard${dvSec === id ? " on" : ""}" data-dv="${id}" style="--c:var(${SECCOL[id] || "--muted"})">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${DVIC[id] || ""}</svg>
+      <span class="t"><b>${esc(SEC[id].name)}</b><span>${esc(DVSUB[id] || "")}</span></span>
+      <span class="c"><b>${eur(x.need)}</b><span class="prog" title="${x.ok} secured, ${x.wait} asked"><i class="p-ok" style="width:${100 * x.ok / x.n}%"></i><i class="p-wait" style="width:${100 * x.wait / x.n}%"></i></span><span>${x.ok}/${x.n} secured</span></span></button>`; }).join("");
+}
+
+function dvItemHTML(it) {
+  const p = per(it), sc = STATE[it.state] || ["todo", "○"], open = dvItem === it.id;
+  const cash = it.how === "have" ? `<b class="muted">in hand</b>` : p.eur ? `<b>${eur(p.eur)}</b>${p.lo !== p.hi ? `<span>${eur(p.lo)} to ${eur(p.hi)}</span>` : ""}`
+    : p.fallback ? `<b>€0</b><span>${HOW[it.how][0].toLowerCase()}</span>` : `<b class="muted">€0</b>`;
+  const dd = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
+  const of = offersFor(it.id), cm = cmFor(it.id);
+  return `<div class="dvit${it.prio !== "need" ? " up" : ""}${open ? " open" : ""}"><div class="r" data-dvit="${it.id}" title="${esc(it.state)}">
+      <span class="ic ${sc[0]}">${sc[1]}</span>
+      <span class="nm">${esc(it.name)}<span>${esc(fmtQty(p))} ${esc(it.unit || "")} · ${esc(HOW[it.how][0].toLowerCase())}${it.frm ? ", " + esc(it.frm) : ""}${of.length ? ` · <b style="color:var(--good-ink)">✋ ${of.length}</b>` : ""}${cm.length ? ` · 💬 ${cm.length}` : ""}</span></span>
+      <span class="c">${cash}</span></div>
+    ${open ? `<div class="dvdet">${it.spec ? `<div class="muted">${esc(it.spec)}</div>` : ""}<dl>
+      ${dd("Why", esc(it.note))}${dd("Count", esc(it.calc))}${dd("Status", `<span class="st ${sc[0]}">${sc[1]} ${esc(it.state)}</span>`)}
+      ${dd("Contact", esc(it.who))}${dd("Needed by", esc(it.need))}
+      ${dd("Price", it.how === "have" ? "" : `${eur(p.eur)} <span class="muted">· ${esc(PCONF[it.pconf] || "")}${it.basis ? ": " + esc(it.basis) : ""}</span>`)}
+      ${dd("If loan fails", p.fallback ? eur(p.fallback) : "")}</dl>
+      ${it.ask ? `<div class="ask"><b>Open question:</b> ${esc(it.ask)}</div>` : ""}
+      <div class="acts"><button class="btn tiny" data-jump="${it.id}">Open in the list →</button>${EP ? `<button class="btn tiny good" data-c="offer" data-it="${it.id}">✋ I have this</button><button class="btn tiny" data-c="item" data-it="${it.id}">💬 Comment</button>` : ""}</div></div>` : ""}</div>`;
+}
+
+function dvPanelHTML() {
+  if (!dvSec) {
+    const s = sums(active());
+    return `<h2>What the test needs</h2>
+      <p class="blurb">Click a part of the drawing to see its items: what they are, who brings them, their status and their cost.</p>
+      <div class="dvstats"><div><div class="k">Needed</div><div class="v">${eur(s.need)}</div></div><div><div class="k">Optional upgrades</div><div class="v" style="color:var(--ink-2)">${eur(s.up)}</div></div>
+        <div><div class="k">Secured</div><div class="v">${s.ok}<span class="small muted" style="font-weight:400">/${s.n}</span></div></div></div>
+      <div class="dvgh"><span>Every part</span><span>needed cash</span></div>
+      ${DATA.sections.map(sec => { const l = active().filter(it => it.sec === sec.id); if (!l.length) return ""; const x = sums(l);
+        return `<div class="dvsec" data-dv="${sec.id}"><i style="background:var(${SECCOL[sec.id] || "--muted"})"></i><span>${esc(sec.name)}</span><span class="c">${eur(x.need)}<span>${x.ok}/${x.n} ✓</span></span></div>`; }).join("")}
+      <p class="small muted" style="margin:12px 0 0">Status: <span class="st ok">✓ secured</span> · <span class="st wait">… asked</span> · <span class="st todo">○ to ask</span> · <span class="st open">? to decide</span></p>`;
+  }
+  const sec = SEC[dvSec], l = active().filter(it => it.sec === dvSec), x = sums(l);
+  const grp = (title, its) => its.length ? `<div class="dvgh"><span>${title}</span><span>${eur(its.reduce((a, it) => a + per(it).eur, 0))}</span></div>${its.map(dvItemHTML).join("")}` : "";
+  return `<button class="btn tiny" data-dvback style="margin-bottom:10px">← All parts</button>
+    <h2><span class="sw" style="background:var(${SECCOL[dvSec] || "--muted"})"></span>${esc(sec.name)}</h2>
+    <p class="blurb">${esc(sec.blurb || "")}</p>
+    <div class="dvstats"><div><div class="k">Needed</div><div class="v">${eur(x.need)}</div></div><div><div class="k">Optional upgrades</div><div class="v" style="color:var(--ink-2)">${x.up ? eur(x.up) : "—"}</div></div>
+      <div><div class="k">Secured</div><div class="v">${x.ok}<span class="small muted" style="font-weight:400">/${x.n}</span></div></div></div>
+    ${grp("Needed for the test", l.filter(it => it.prio === "need"))}
+    ${grp("Spares", l.filter(it => it.prio === "spare"))}
+    ${grp("Optional upgrades, not in the needed total", l.filter(it => it.prio === "upgrade"))}
+    <p class="small muted" style="margin:12px 0 0">Click an item for its details.</p>`;
+}
+
+function renderView() {
+  const s = sums(active());
+  $("p-view").innerHTML = `<div class="dvtop"><span class="lab small muted">Set-up</span>${cfgSeg()}
+      <span class="dvsum">Needed <b>${eur(s.need)}</b> · optional upgrades <b>${eur(s.up)}</b> · ${s.ok} of ${s.n} items secured</span></div>
+    <div class="dvgrid">
+      <div><div class="dvbox"><svg id="dvsvg" class="${dvSec ? "sel" : ""}" viewBox="0 0 625 620" role="img" aria-label="The two-arm set-up seen along the beam, with the racks and services; click a part">${drawView()}</svg>
+        <p class="small muted" style="margin:6px 8px 4px">Seen along the beam, with the arms in the horizontal pair used for the beam. The chambers, walls and calorimeter are to scale; the PMTs, the stand, the gas and the racks are schematic. The cash shown is what the test needs; upgrades are in the panel.</p></div>
+        <div class="dvgh" style="margin-top:14px"><span>Electronics and services</span></div>
+        <div class="dvcards ${dvSec ? "sel" : ""}">${dvCards(["dream", "power", "trig", "daq", "cab"])}</div>
+        <div class="dvgh" style="margin-top:14px"><span>Before and around the run</span></div>
+        <div class="dvcards ${dvSec ? "sel" : ""}">${dvCards(["bench", "log"])}</div></div>
+      <div class="dvpanel" id="dvpanel">${dvPanelHTML()}</div>
+    </div>`;
+}
+function dvSelect(id) {
+  dvSec = id === dvSec ? null : id; dvItem = null; renderView();
+  if (dvSec && innerWidth <= 900) { const p = $("dvpanel"); if (p) p.scrollIntoView({ block: "start", behavior: "smooth" }); }
 }
 
 // ---------------------------------------------------------------- render: items
@@ -524,7 +749,7 @@ function renderItems() {
       <div class="sechead" data-sechead="${sec.id}"><span class="caret">▶</span>
         <span class="ttl">${esc(sec.name)} <span class="small muted" style="font-weight:400">· ${l.length === all.length ? all.length : l.length + " of " + all.length} items</span><span class="blurb">${esc(sec.blurb || "")}</span></span>
         <span class="prog" title="${s.ok} secured, ${s.wait} asked, ${s.n - s.ok - s.wait} to do"><i class="p-ok" style="width:${100 * s.ok / s.n}%"></i><i class="p-wait" style="width:${100 * s.wait / s.n}%"></i></span>
-        <span class="sum"><b>${eur(s.need + s.up)}</b><br>${s.ok}/${s.n} secured</span></div>
+        <span class="sum"><b>${eur(s.need)}</b>${s.up ? ` <span class="muted">+ ${eur(s.up)} upgrades</span>` : ""}<br>${s.ok}/${s.n} secured</span></div>
       <div class="secbody"><div class="ihead"><div>Item</div><div>Quantity</div><div>How and from whom</div><div>Status</div><div style="text-align:right">Cash</div><div></div></div>
         ${l.map(rowHTML).join("")}</div></div>`);
   }
@@ -540,7 +765,7 @@ function renderWho() {
   $("p-who").innerHTML = `<div class="trow" style="margin-bottom:12px"><span class="lab">Set-up</span>${cfgSeg()}
       <span class="small muted">The same items, sorted by who provides them. Click a line to open it in the list.</span></div>` +
     order.map(o => { const l = groups[o], s = sums(l), opn = l.filter(it => stCls(it.state) !== "ok");
-      return `<div class="card prov"><div class="trow" style="justify-content:space-between"><h3>${esc(o)} <span class="small muted" style="font-weight:400">· ${l.length} items, ${s.ok} secured${s.need + s.up ? ", " + eur(s.need + s.up) + " cash" : ""}</span></h3>
+      return `<div class="card prov"><div class="trow" style="justify-content:space-between"><h3>${esc(o)} <span class="small muted" style="font-weight:400">· ${l.length} items, ${s.ok} secured${s.need ? ", " + eur(s.need) + " cash" : ""}${s.up ? ", " + eur(s.up) + " in upgrades" : ""}</span></h3>
         <button class="btn tiny" data-copy="${esc(o)}">Copy as text</button></div>
         <ul>${l.map(it => { const sc = STATE[it.state] || ["todo", "○"]; return `<li data-jump="${it.id}"><span class="q">${esc(fmtQty(per(it)))} <span class="muted small" style="font-weight:400">${esc(it.unit || "")}</span></span>
           <span><b>${esc(it.name)}</b> <span class="muted">${esc(it.spec || "")}</span>${it.ask ? `<br><span class="small" style="color:var(--warn-ink)">? ${esc(it.ask)}</span>` : ""}</span>
@@ -646,7 +871,7 @@ function renderComments() {
 }
 
 function renderAll() {
-  renderTabs(); renderOverview(); renderItems(); renderWho(); renderCables(); renderBudget(); renderComments();
+  renderTabs(); renderOverview(); renderView(); renderItems(); renderWho(); renderCables(); renderBudget(); renderComments();
   document.querySelectorAll("button[data-c]").forEach(b => { if (!EP) b.style.display = "none"; });
 }
 
@@ -665,6 +890,9 @@ document.addEventListener("click", e => {
   if ((b = t.closest("button[data-c]"))) { e.preventDefault(); openComment(b.dataset.c, b.dataset.it); return; }
   if ((b = t.closest("[data-link]"))) { const u = location.origin + location.pathname + "#it-" + b.dataset.link; navigator.clipboard && navigator.clipboard.writeText(u); b.textContent = "✓ Copied"; return; }
   if ((b = t.closest("[data-copy]"))) { copyOrg(b.dataset.copy); b.textContent = "✓ Copied"; return; }
+  if ((b = t.closest("[data-dvback]"))) { dvSelect(null); return; }
+  if ((b = t.closest("[data-dvit]"))) { dvItem = dvItem === b.dataset.dvit ? null : b.dataset.dvit; $("dvpanel").innerHTML = dvPanelHTML(); return; }
+  if ((b = t.closest("[data-dv]"))) { dvSelect(b.dataset.dv); return; }
   if ((b = t.closest(".tab"))) { setTab(b.dataset.t); return; }
   if ((b = t.closest("[data-go]"))) { e.preventDefault(); setTab(b.dataset.go); window.scrollTo(0, 0); return; }
   if ((b = t.closest("[data-cfg]"))) { setCfg(b.dataset.cfg); return; }
@@ -680,6 +908,7 @@ document.addEventListener("click", e => {
   if (t.closest(".idet")) return;
   if ((b = t.closest(".irow"))) { openItem = openItem === b.dataset.it ? null : b.dataset.it; renderItems(); return; }
 });
+document.addEventListener("keydown", e => { const g = e.target.closest && e.target.closest("#dvsvg [data-dv]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); dvSelect(g.dataset.dv); } });
 document.addEventListener("input", e => { if (e.target.id === "q") { q = e.target.value; const pos = e.target.selectionStart; renderItems(); const n = $("q"); n.focus(); n.setSelectionRange(pos, pos); } });
 $("cform").addEventListener("submit", sendComment);
 $("c-cancel").addEventListener("click", () => $("cdlg").close());
@@ -688,6 +917,7 @@ $("themebtn").addEventListener("click", () => {
   const cur = document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const next = cur === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", next);
   try { localStorage.setItem("theme", next); } catch (e) {}
+  renderView();
 });
 $("csvbtn").addEventListener("click", () => {
   const cols = ["section", "item", "spec", "qty", "unit", "how", "from", "contact", "status", "priority", "cash_eur", "low_eur", "high_eur", "if_loan_fails_eur", "price_basis", "needed_by", "count", "note", "open_question"];
