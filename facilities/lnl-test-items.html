@@ -1581,7 +1581,7 @@ function renderPanel() {
     : colorBy === "cost" ? costLegend()
     : "";
   P.innerHTML = `<h2>The set-up in 3D</h2>
-    <p class="blurb">Every part of the test drawn at its size, in the hall. Click a part for its items. Drag to turn, scroll to zoom towards the pointer, right-drag to slide; the arrow keys and W A S D also move you, and the full-screen button (or F) fills the window. The ? button in the viewer lists every control.
+    <p class="blurb">Every part of the test drawn at its size, in the hall. Click a part for its items. Drag to turn, scroll to zoom towards the pointer, right-drag to slide; W A S D move you, Q E rotate, C V tilt and Z X zoom, as in Total War, and the full-screen button (or M) fills the window. The ? button in the viewer lists every control.
       Nothing here is a mechanical design: the stand, the rack and the gas panel are place-holders to see the space they need.</p>
     <div class="dvstats"><div><div class="k">Needed</div><div class="v">${eur(s.need)}</div></div>
       <div><div class="k">Items drawn</div><div class="v">${cov.drawn.length}<span class="small muted" style="font-weight:400">/${cov.drawn.length + cov.missing.length}</span></div></div>
@@ -1693,25 +1693,27 @@ function stepFly(now) {
   if (k >= 1) fly = null;
 }
 const held = new Set();                  // keys held down (keyboard and the pad's buttons)
-const KEYS = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, w: 1, a: 1, s: 1, d: 1, q: 1, e: 1, "+": 1, "=": 1, "-": 1, _: 1, PageUp: 1, PageDown: 1 };
+// Total War (Warhammer III) style: W A S D or the arrows move over the ground, Q E rotate, C V tilt, Z X zoom; R F raise and lower.
+const KEYS = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, w: 1, a: 1, s: 1, d: 1, q: 1, e: 1, c: 1, v: 1, z: 1, x: 1, r: 1, f: 1, "+": 1, "=": 1, "-": 1, _: 1, PageUp: 1, PageDown: 1 };
 const sph = new THREE.Spherical(), UP = new THREE.Vector3(0, 1, 0);
 function stepKeys(dt) {
   if (!held.size) return;
   fly = null;
   const fast = held.has("Shift") ? 3 : 1, off = camera.position.clone().sub(controls.target), dist = off.length();
   // turn around the pivot
-  const da = (held.has("ArrowLeft") ? 1 : 0) - (held.has("ArrowRight") ? 1 : 0), dp = (held.has("ArrowDown") ? 1 : 0) - (held.has("ArrowUp") ? 1 : 0);
+  const da = (held.has("q") ? 1 : 0) - (held.has("e") ? 1 : 0), dp = (held.has("v") ? 1 : 0) - (held.has("c") ? 1 : 0);
   if (da || dp) {
     sph.setFromVector3(off); sph.theta += da * dt * 1.3 * fast;
     sph.phi = Math.max(0.02, Math.min(controls.maxPolarAngle, sph.phi + dp * dt * 0.9 * fast));
     off.setFromSpherical(sph);
   }
   // zoom
-  const dz = (held.has("+") || held.has("=") || held.has("PageUp") ? 1 : 0) - (held.has("-") || held.has("_") || held.has("PageDown") ? 1 : 0);
+  const dz = (held.has("z") || held.has("+") || held.has("=") || held.has("PageUp") ? 1 : 0) - (held.has("x") || held.has("-") || held.has("_") || held.has("PageDown") ? 1 : 0);
   if (dz) off.setLength(Math.max(controls.minDistance, Math.min(controls.maxDistance, dist * Math.exp(-dz * dt * 1.6 * fast))));
   camera.position.copy(controls.target).add(off);
   // walk: forward and sideways in the floor plane, up and down; speed grows with the distance to the pivot
-  const fw = (held.has("w") ? 1 : 0) - (held.has("s") ? 1 : 0), rt = (held.has("d") ? 1 : 0) - (held.has("a") ? 1 : 0), upm = (held.has("e") ? 1 : 0) - (held.has("q") ? 1 : 0);
+  const H = k => held.has(k) ? 1 : 0;
+  const fw = H("w") + H("ArrowUp") - H("s") - H("ArrowDown"), rt = H("d") + H("ArrowRight") - H("a") - H("ArrowLeft"), upm = H("r") - H("f");
   if (fw || rt || upm) {
     const f = controls.target.clone().sub(camera.position); f.y = 0;
     if (f.lengthSq() < 1e-8) camera.getWorldDirection(f).setY(0);
@@ -1730,11 +1732,11 @@ document.addEventListener("keydown", e => {
   const VIEWS = ["iso", "beam", "side", "top", "racks", "gas", "desk"];
   if (/^[1-7]$/.test(k)) { view(VIEWS[+k - 1]); return; }
   if (k === "h" || k === "Home") { view("iso"); e.preventDefault(); return; }
-  if (k === "z") { sel ? zoomTo(sel) : frameShown(); return; }
-  if (k === "f") { setFull(!full); return; }
+  if (k === "g" || k === "Enter") { sel ? zoomTo(sel) : frameShown(); return; }
+  if (k === "F11" || k === "m") { e.preventDefault(); setFull(!full); return; }
   if (k === "l") { showLabels = !showLabels; setLabelVis(); renderTop(); return; }
-  if (k === "c") { showRoutes = !showRoutes; buildRoutes(); renderTop(); return; }
-  if (k === "r") { rollTarget = rollTarget ? 0 : Math.PI / 2; renderTop(); return; }
+  if (k === "k") { showRoutes = !showRoutes; buildRoutes(); renderTop(); return; }
+  if (k === "p") { rollTarget = rollTarget ? 0 : Math.PI / 2; renderTop(); return; }
   if (k === "?") { toggleHelp(); return; }
   if (k === "Escape") {
     const H = document.getElementById("m3help");
@@ -1801,31 +1803,33 @@ function addHud() {
   const tr = document.createElement("div"); tr.className = "m3hud tr";
   tr.innerHTML = `<button class="m3ib m3only-full" data-m3fold="top" title="Show or hide the toolbar" aria-label="Toolbar">☰</button>
     <button class="m3ib m3only-full" data-m3fold="panel" title="Show or hide the side panel" aria-label="Side panel">▤</button>
-    <button class="m3ib" data-m3full title="Full screen (F)" aria-label="Full screen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+    <button class="m3ib" data-m3full title="Full screen (M or F11)" aria-label="Full screen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
     <button class="m3ib" data-m3help title="How to move around (?)" aria-label="Help">?</button>`;
   const br = document.createElement("div"); br.className = "m3hud br";
   const pb = (k, t, h) => `<button class="m3ib" data-m3hold="${k}" title="${h}" aria-label="${h}">${t}</button>`;
-  br.innerHTML = `<div class="m3pad m3glass"><span></span>${pb("ArrowUp", "▲", "Turn up (↑)")}<span></span>
-      ${pb("ArrowLeft", "◀", "Turn left (←)")}<button class="m3ib" data-m3view="iso" title="Home view (H)" aria-label="Home view">⌂</button>${pb("ArrowRight", "▶", "Turn right (→)")}
-      <span></span>${pb("ArrowDown", "▼", "Turn down (↓)")}<span></span></div>
-    <div class="m3zoom m3glass">${pb("+", "+", "Zoom in (+)")}${pb("-", "−", "Zoom out (−)")}<button class="m3ib" data-m3view="fit" title="Fit what is shown (Z)" aria-label="Fit">⤢</button></div>`;
+  br.innerHTML = `<div class="m3pad m3glass"><span></span>${pb("c", "▲", "Tilt down onto the scene (C)")}<span></span>
+      ${pb("q", "↺", "Rotate left (Q)")}<button class="m3ib" data-m3view="iso" title="Home view (H)" aria-label="Home view">⌂</button>${pb("e", "↻", "Rotate right (E)")}
+      <span></span>${pb("v", "▼", "Tilt up towards the horizon (V)")}<span></span></div>
+    <div class="m3zoom m3glass">${pb("z", "+", "Zoom in (Z)")}${pb("x", "−", "Zoom out (X)")}<button class="m3ib" data-m3view="fit" title="Fit what is shown (G)" aria-label="Fit">⤢</button></div>`;
   const bl = document.createElement("div"); bl.className = "m3hud bl";
   bl.innerHTML = `<canvas id="m3gizmo" title="Lab axes: x right looking downstream, y up, z along the beam. Click an axis to look along it."></canvas>`;
   const help = document.createElement("div"); help.className = "m3help m3glass"; help.id = "m3help";
-  help.innerHTML = `<h4>Moving around</h4><table>
-    <tr><td>Drag</td><td>turn around the pivot</td></tr>
-    <tr><td>Right-drag, or Shift-drag</td><td>slide sideways</td></tr>
+  help.innerHTML = `<h4>Moving around (Total War style)</h4><table>
+    <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrows</td><td>move forward, left, back, right</td></tr>
+    <tr><td><kbd>Q</kbd> <kbd>E</kbd></td><td>rotate left, right</td></tr>
+    <tr><td><kbd>C</kbd> <kbd>V</kbd></td><td>tilt down onto the scene, up towards the horizon</td></tr>
+    <tr><td><kbd>Z</kbd> <kbd>X</kbd></td><td>zoom in, out (also <kbd>+</kbd> <kbd>−</kbd>)</td></tr>
+    <tr><td><kbd>R</kbd> <kbd>F</kbd></td><td>raise, lower</td></tr>
+    <tr><td><kbd>Shift</kbd></td><td>hold to go three times faster</td></tr>
+    <tr><td>Drag, middle-drag</td><td>rotate and tilt around the pivot</td></tr>
+    <tr><td>Right-drag</td><td>slide sideways</td></tr>
     <tr><td>Scroll, pinch</td><td>zoom towards the pointer</td></tr>
-    <tr><td><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></td><td>turn</td></tr>
-    <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>walk forward, left, back, right</td></tr>
-    <tr><td><kbd>Q</kbd> <kbd>E</kbd></td><td>down, up</td></tr>
-    <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>zoom (hold Shift to go faster)</td></tr>
     <tr><td>Click</td><td>a part: its items in the panel</td></tr>
     <tr><td>Double-click</td><td>a part: fly to it; the floor: move the pivot there</td></tr>
-    <tr><td><kbd>Z</kbd></td><td>zoom to the part chosen, or fit all</td></tr>
+    <tr><td><kbd>G</kbd></td><td>go to the part chosen, or fit all</td></tr>
     <tr><td><kbd>H</kbd>, <kbd>1</kbd>–<kbd>7</kbd></td><td>home; the views 3D, beam, side, top, racks, gas, desk</td></tr>
-    <tr><td><kbd>F</kbd></td><td>full screen</td></tr>
-    <tr><td><kbd>R</kbd> <kbd>L</kbd> <kbd>C</kbd></td><td>roll the stand; labels; cables</td></tr>
+    <tr><td><kbd>M</kbd> or <kbd>F11</kbd></td><td>full screen</td></tr>
+    <tr><td><kbd>P</kbd> <kbd>L</kbd> <kbd>K</kbd></td><td>stand position; labels; cables</td></tr>
     <tr><td><kbd>Esc</kbd></td><td>close this, drop the choice, leave full screen</td></tr>
     <tr><td>Gizmo</td><td>bottom left: click x, y or z to look along it</td></tr></table>`;
   box.append(tr, br, bl, help);
@@ -1888,7 +1892,7 @@ function init() {
   camera = new THREE.PerspectiveCamera(40, 1, 0.02, 60);
   controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = 0.12;
   controls.maxPolarAngle = Math.PI * 0.495; controls.zoomToCursor = true; controls.minDistance = 0.08; controls.maxDistance = 22;
-  controls.zoomSpeed = 1.2; controls.addEventListener("start", () => { fly = null; });
+  controls.zoomSpeed = 1.2; controls.mouseButtons.MIDDLE = THREE.MOUSE.ROTATE; controls.addEventListener("start", () => { fly = null; });
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a80, 1.4));
   const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(2.5, 4, 3); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 0.5, far: 16 }); sun.shadow.bias = -0.0004;
