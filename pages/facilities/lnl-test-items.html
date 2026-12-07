@@ -198,8 +198,17 @@ input[type=search] { min-width: 230px; flex: 1 1 230px; max-width: 360px; }
 .dvcard .c span:last-child { font-size: 11px; color: var(--muted); }
 .dvcard .prog { width: 56px; height: 5px; }
 .dvcards.wide { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
-.dvcard .t .cb { display: block; height: 6px; border-radius: 3px; background: var(--grid); margin-top: 7px; overflow: hidden; }
-.dvcard .t .cb i { display: block; height: 100%; background: var(--s1); border-radius: 3px; min-width: 2px; }
+.dvcard.haspie { grid-template-columns: 28px minmax(0, 1fr) 46px auto; }
+.dvcard .pie { display: block; }
+.dvcard.tot { grid-template-columns: minmax(0, 1fr) auto; background: var(--accent-wash); border-color: var(--accent); }
+.dvcard.tot .t .k { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+.dvcard.tot .t b.big { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.dvcard.tot .t span { color: var(--ink-2); }
+.dvcard.tot .c span { font-size: 11.5px; color: var(--ink-2); }
+.dvcard.tot { grid-template-columns: 1fr; gap: 6px; }
+.dvcard.tot .c { flex-direction: row; align-items: center; gap: 8px; justify-content: flex-start; }
+.dvcard.tot .c .go { margin-left: auto; color: var(--accent); }
+
 .dvtop { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 10px; }
 .dvsum { font-size: 13.5px; color: var(--ink-2); }
 .dvsum b { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -348,7 +357,7 @@ if (!DATA.configs.some(c => c.id === cfg)) cfg = DATA.default_config;
 let fHow = new Set(), fOpen = false, fUp = true, q = "", openItem = null;
 let collapsed = new Set(store.get("collapsed", []));
 let tab = "overview";
-let secView = store.get("secview", "table");
+let secView = store.get("secview2", "cards"), secSort = store.get("secsort", "order");
 
 const per = it => it.per[cfg];                     // null when the item is not part of this configuration
 const active = () => DATA.items.filter(it => per(it));
@@ -477,6 +486,7 @@ function renderOverview() {
   const asks = its.filter(it => ["to ask", "to find", "to decide"].includes(it.state));
   const C = DATA.configs.find(c => c.id === cfg);
   const secRows = DATA.sections.map(sec => { const l = its.filter(it => it.sec === sec.id); return [sec, l, sums(l)]; }).filter(r => r[1].length);
+  if (secSort === "cost") secRows.sort((a, b) => b[2].need - a[2].need);
   const maxE = Math.max(1, ...secRows.map(r => r[2].need));
   $("p-overview").innerHTML = `
     <div class="trow" style="margin-bottom:10px"><span class="lab">Set-up</span>${cfgSeg()}<span class="small muted">${esc(C.desc)}</span></div>
@@ -508,8 +518,9 @@ function renderOverview() {
       </div>
     </div>
     <div class="trow" style="justify-content:space-between;margin:26px 0 10px"><h2 style="margin:0">Progress and cash by section</h2>
-      <span class="seg" role="group" aria-label="Show sections as">${[["table", "Table"], ["cards", "Cards"]].map(([k, l]) => `<button data-secview="${k}" aria-pressed="${secView === k}">${l}</button>`).join("")}</span></div>
-    ${secView === "cards" ? `<div class="dvcards wide">${dvCards(secRows.map(r => r[0].id), "gosec", maxE)}</div>
+      <span class="trow"><span class="seg" role="group" aria-label="Order">${[["order", "Section order"], ["cost", "Most expensive first"]].map(([k, l]) => `<button data-secsort="${k}" aria-pressed="${secSort === k}">${l}</button>`).join("")}</span>
+      <span class="seg" role="group" aria-label="Show sections as">${[["cards", "Cards"], ["table", "Table"]].map(([k, l]) => `<button data-secview="${k}" aria-pressed="${secView === k}">${l}</button>`).join("")}</span></span></div>
+    ${secView === "cards" ? `<div class="dvcards wide">${totalCard(s)}${dvCards(secRows.map(r => r[0].id), "gosec", s.need)}</div>
       <p class="small muted" style="margin:8px 0 0">Cash needed for the test, central estimate; optional upgrades are not included. Total <b>${eur(s.need)}</b>, ${s.ok} of ${s.n} items secured. Click a card to open its items.</p>` : `
     <div class="card">
       <div class="legend"><span><i style="background:var(--s1)"></i>cash needed for the test</span>
@@ -630,12 +641,29 @@ function drawView() {
   return o.join("");
 }
 
-function dvCards(ids, attr = "dv", maxE = 0) {
+function donut(f, label) { // fraction f of a full ring, in the card's colour
+  const r = 17, C = 2 * Math.PI * r, d = Math.max(0, Math.min(1, f)) * C;
+  return `<svg class="pie" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="${r}" fill="none" stroke="var(--grid)" stroke-width="7"/>`
+    + (d ? `<circle cx="23" cy="23" r="${r}" fill="none" stroke="var(--c)" stroke-width="7" stroke-dasharray="${d.toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 23 23)"/>` : "")
+    + `<text x="23" y="27" text-anchor="middle" font-size="11" font-weight="650" fill="var(--ink)">${label}</text></svg>`;
+}
+const pct = f => f <= 0 ? "0%" : f < 0.01 ? "<1%" : Math.round(100 * f) + "%";
+function dvCards(ids, attr = "dv", total = 0) {
   return ids.map(id => { const l = active().filter(it => it.sec === id); if (!l.length) return ""; const x = sums(l);
-    return `<button class="dvcard${attr === "dv" && dvSec === id ? " on" : ""}" data-${attr}="${id}" style="--c:var(${SECCOL[id] || "--muted"})">
+    const f = total ? x.need / total : 0;
+    return `<button class="dvcard${total ? " haspie" : ""}${attr === "dv" && dvSec === id ? " on" : ""}" data-${attr}="${id}" style="--c:var(${SECCOL[id] || "--muted"})">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${DVIC[id] || ""}</svg>
-      <span class="t"><b>${esc(SEC[id].name)}</b><span>${esc(DVSUB[id] || SEC[id].blurb || "")}</span>${maxE ? `<span class="cb" data-tip="${esc(SEC[id].name)}: needed ${eur(x.need)} (${eur(x.needLo)} to ${eur(x.needHi)})"><i style="width:${100 * x.need / maxE}%"></i></span>` : ""}</span>
+      <span class="t"><b>${esc(SEC[id].name)}</b><span>${esc(DVSUB[id] || SEC[id].blurb || "")}</span></span>
+      ${total ? `<span data-tip="${esc(SEC[id].name)}: ${eur(x.need)} of ${eur(total)} needed (${pct(f)}); range ${eur(x.needLo)} to ${eur(x.needHi)}">${donut(f, pct(f))}</span>` : ""}
       <span class="c"><b>${eur(x.need)}</b><span class="prog" title="${x.ok} secured, ${x.wait} asked"><i class="p-ok" style="width:${100 * x.ok / x.n}%"></i><i class="p-wait" style="width:${100 * x.wait / x.n}%"></i></span><span>${x.ok}/${x.n} secured</span></span></button>`; }).join("");
+}
+function totalCard(s) {
+  return `<button class="dvcard tot" data-go="budget" style="--c:var(--accent)" title="Open the Budget tab">
+    <span class="t"><span class="k">Total needed for the test</span><b class="big">${eur(s.need)}</b>
+      <span>range ${eur(s.needLo)} to ${eur(s.needHi)}</span>
+      <span>+ ${eur(s.up)} optional upgrades, not included</span>
+      <span>+ ${eur(s.fb)} if every loan fails</span></span>
+    <span class="c"><span class="prog" style="width:80px" title="${s.ok} secured, ${s.wait} asked"><i class="p-ok" style="width:${100 * s.ok / s.n}%"></i><i class="p-wait" style="width:${100 * s.wait / s.n}%"></i></span><span>${s.ok} of ${s.n} items secured</span><span class="go">Budget tab →</span></span></button>`;
 }
 
 function dvItemHTML(it) {
@@ -904,7 +932,8 @@ document.addEventListener("click", e => {
   if ((b = t.closest("button[data-c]"))) { e.preventDefault(); openComment(b.dataset.c, b.dataset.it); return; }
   if ((b = t.closest("[data-link]"))) { const u = location.origin + location.pathname + "#it-" + b.dataset.link; navigator.clipboard && navigator.clipboard.writeText(u); b.textContent = "✓ Copied"; return; }
   if ((b = t.closest("[data-copy]"))) { copyOrg(b.dataset.copy); b.textContent = "✓ Copied"; return; }
-  if ((b = t.closest("[data-secview]"))) { secView = b.dataset.secview; store.set("secview", secView); renderOverview(); return; }
+  if ((b = t.closest("[data-secview]"))) { secView = b.dataset.secview; store.set("secview2", secView); renderOverview(); return; }
+  if ((b = t.closest("[data-secsort]"))) { secSort = b.dataset.secsort; store.set("secsort", secSort); renderOverview(); return; }
   if ((b = t.closest("[data-gosec]"))) { collapsed.delete(b.dataset.gosec); setTab("items"); renderItems(); const el = $("sec-" + b.dataset.gosec); if (el) el.scrollIntoView({ block: "start" }); return; }
   if ((b = t.closest("[data-dvback]"))) { dvSelect(null); return; }
   if ((b = t.closest("[data-dvit]"))) { dvItem = dvItem === b.dataset.dvit ? null : b.dataset.dvit; $("dvpanel").innerHTML = dvPanelHTML(); return; }
