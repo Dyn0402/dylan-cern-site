@@ -983,7 +983,8 @@ function renderBudget() {
   const cmp = DATA.configs.map(c => { const l = DATA.items.filter(it => it.per[c.id]); const o = { need: 0, up: 0, fb: 0 };
     for (const it of l) { const p = it.per[c.id]; if (it.prio === "need") o.need += p.eur; else o.up += p.eur; o.fb += p.fallback || 0; } return [c, o]; });
   const maxCmp = Math.max(1, ...cmp.map(([, o]) => o.need + o.up));
-  $("p-budget").innerHTML = `<div class="trow" style="margin-bottom:10px"><span class="lab">Set-up</span>${cfgSeg()}</div>
+  $("p-budget").innerHTML = `<div class="trow" style="margin-bottom:10px"><span class="lab">Set-up</span>${cfgSeg()}
+      <a class="small" href="lnl-feasibility.html#cost" style="margin-left:auto">What each set-up buys in reach: reach against cost →</a></div>
     <div class="tiles">
       <div class="tile"><div class="k">Needed for the test</div><div class="v">${eur(s.need)}</div><div class="s">${eur(s.needLo)} to ${eur(s.needHi)}</div></div>
       <div class="tile"><div class="k">Optional upgrades</div><div class="v">${eur(s.up)}</div><div class="s">${eur(s.upLo)} to ${eur(s.upHi)}</div></div>
