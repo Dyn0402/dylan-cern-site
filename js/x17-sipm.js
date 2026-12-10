@@ -46,6 +46,7 @@
     const h = location.hash.slice(1).split('/');
     if (h[1] && CH[h[1]]) sel = h[1];
     show(h[0] || 'overview');
+    if (J) select(sel);
   }
   function redraw() { if (J) charts.filter(c => c.tab === current).forEach(c => c.render()); }
   let rt = null;
@@ -627,7 +628,6 @@
       J = data;
       J.channels.forEach(c => { CH[c.id] = c; });
       fillStats(); wallCards(); renderMap(); buildPicker(); buildTable(); projTable();
-      select(sel);
       fromHash();
     })
     .catch(err => {
