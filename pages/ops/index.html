@@ -1,58 +1,16 @@
 ---
 title: lxplus compute — Dylan Neff
-description: What our condor jobs on lxplus are doing, run by run, with the subtasks of each analysis, the alerts and the compute used over time. Unlisted.
-og_description: Our condor jobs on lxplus, run by run.
+description: This page has moved into Claude Hub. Unlisted.
+og_description: This page has moved into Claude Hub.
 skip: body
-scripts: js/shared.js js/ops.js
 ---
 <p class="crumb"><a href="../hub/">← Hub</a></p>
 
   <div class="page-head">
     <h1>lxplus compute</h1>
-    <p class="tagline"><span id="ops-asof">Loading…</span></p>
-    <p class="lede">What our condor jobs on lxplus are doing, grouped by analysis and run, with what comes next
-      for each run. The collector <code>lxops</code> reads the queue and the condor user logs every
-      10 minutes on lxplus. The usage history goes back to <span id="ops-since">24 October 2026</span>: the schedd's job history since 24 October, and before that the condor user logs still on AFS.</p>
-  </div>
-
-  <div class="page-body ops" id="body">
-    <section id="ops-alerts-sec">
-      <h2>Alerts</h2>
-      <ul class="ops-alerts" id="ops-alerts"><li class="ops-none">Loading…</li></ul>
-    </section>
-
-    <ul class="stats" id="ops-tiles"></ul>
-
-    <section>
-      <h2>Runs</h2>
-      <p class="section-sub">Active runs first, then runs finished in the last three days or with open subtasks.
-        Each bar shows the jobs of the run: done, failed, running, and still to run.</p>
-      <div id="ops-runs"></div>
-    </section>
-
-    <section>
-      <h2>Compute used</h2>
-      <div class="ops-range" id="ops-range" role="group" aria-label="Time range">
-        <button data-days="7">7 days</button><button data-days="30" class="on">30 days</button><button data-days="90">90 days</button><button data-days="0">All</button>
-      </div>
-      <div class="chart-block">
-        <h3>Cores in use, by analysis</h3>
-        <p class="cap">Hourly average of the cores our jobs held. The dashed line is our cap of
-          <span id="ops-cap">1,000</span> cores.</p>
-        <div class="legend" id="ops-legend"></div>
-        <div class="viz-canvas-box"><canvas id="ops-cores" aria-label="Cores in use per hour, stacked by analysis"></canvas></div>
-      </div>
-      <div class="chart-block">
-        <h3>Core-hours per day, by analysis</h3>
-        <p class="cap">Finished jobs only, counted on the day they ended. Hover a bar for the CPU efficiency
-          and the failed jobs.</p>
-        <div class="viz-canvas-box"><canvas id="ops-daily" aria-label="Core-hours per day, stacked by analysis"></canvas></div>
-      </div>
-      <details class="table-toggle"><summary>Table: core-hours per day</summary>
-        <div class="table-wrap"><table class="data-table" id="ops-daily-table"></table></div>
-      </details>
-      <details class="table-toggle"><summary>Table: every run in the history</summary>
-        <div class="table-wrap"><table class="data-table" id="ops-hist-runs"></table></div>
-      </details>
-    </section>
+    <p class="lede">This page has moved into Claude Hub, as the <b>lxplus jobs</b> page in the sidebar. The hub
+      shows the same runs, grouped by analysis, with the alerts, the subtasks of each run, a link to the Claude
+      session that runs it, and the compute used over time.</p>
+    <p class="lede">The collector <code>lxops</code> still writes its data to <code>ops/data/</code> on this site
+      every 10 minutes, because the hubs read it from here.</p>
   </div>
