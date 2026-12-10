@@ -17,7 +17,7 @@
   const col = n => V.css(n);
   const wc = w => col('--det-' + w.toLowerCase());
   const $ = id => document.getElementById(id);
-  const fmt = (v, d = 1) => (v == null || !isFinite(v)) ? '–' : v.toFixed(d).replace('-', '−');
+  const fmt = (v, d = 1) => (v == null || !isFinite(v)) ? '–' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace('-', '−');
   const sgn = (v, d = 1) => (v == null) ? '–' : (v > 0 ? '+' : '') + fmt(v, d);
   const day = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +(s.slice(11, 13) || 0), +(s.slice(14, 16) || 0));
   const dstr = t => { const d = new Date(t); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
