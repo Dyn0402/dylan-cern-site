@@ -15,11 +15,15 @@
   const $ = id => document.getElementById(id);
   if (!$('ops-runs')) return;
 
-  const SLOTS = { ntof: '--det-a', lnl: '--det-b', bham: '--det-c' };
-  const NAMES = { ntof: 'n_TOF X17 analysis', lnl: 'LNL X17 simulations', bham: 'Birmingham study' };
-  const ORDER = ['ntof', 'lnl', 'bham', 'other'];
-  const colour = a => css(SLOTS[a] || '--muted');
-  const group = a => (SLOTS[a] ? a : 'other');
+  // Analyses fold into five fixed groups; each group owns one validated categorical slot (grey for Other).
+  const GROUP = { ntof: 'ntof', lnl: 'lnl', bham: 'facility', ill: 'facility', nfs: 'facility',
+    demokritos: 'facility', mx17: 'mx17' };
+  const SLOTS = { ntof: '--det-a', lnl: '--det-b', facility: '--det-c', mx17: '--det-d' };
+  const NAMES = { ntof: 'n_TOF X17 analysis', lnl: 'LNL X17 simulations',
+    facility: 'Facility studies (Birmingham, ILL, NFS, Demokritos)', mx17: 'MX17 Geant4 simulations' };
+  const ORDER = ['ntof', 'lnl', 'facility', 'mx17', 'other'];
+  const group = a => GROUP[a] || 'other';
+  const colour = a => css(SLOTS[group(a)] || '--muted');
   const gname = g => NAMES[g] || 'Other';
 
   const fmtInt = v => Math.round(v).toLocaleString('en-GB');
@@ -35,7 +39,10 @@
   };
   const dur = s => s >= 3600 ? (s / 3600).toFixed(1) + ' h' : Math.round(s / 60) + ' min';
 
-  let status = null, history = null, days = 30;
+  // ?days=7|30|90|0 picks the range on load (0 = all), so a link can open the long view
+  const q = new URLSearchParams(location.search).get('days');
+  let status = null, history = null, days = q !== null && !isNaN(+q) ? +q : 30;
+  for (const x of $('ops-range').children) x.classList.toggle('on', +x.dataset.days === days);
 
   async function load() {
     const get = f => fetch('data/' + f + '?t=' + Date.now(), { cache: 'no-store' })
@@ -185,13 +192,19 @@
   function timeAxis(ctx, f, t0, t1) {
     ctx.fillStyle = css('--muted'); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     const span = t1 - t0, dayS = 86400;
-    const every = span > 40 * dayS ? 7 : span > 12 * dayS ? 3 : 1;
+    const at = (t, txt) => ctx.fillText(txt, f.x0 + (f.x1 - f.x0) * (t - t0) / span, f.y0 + 6);
     const d = new Date(t0 * 1000); d.setHours(0, 0, 0, 0);
+    if (span > 120 * dayS) {            // long range: one label per month
+      d.setDate(1);
+      for (d.setMonth(d.getMonth() + 1); d.getTime() / 1000 < t1; d.setMonth(d.getMonth() + 1))
+        at(d.getTime() / 1000, d.toLocaleDateString('en-GB', { month: 'short' }));
+      return;
+    }
+    const every = span > 40 * dayS ? 7 : span > 12 * dayS ? 3 : 1;
     let k = 0;
     for (let t = d.getTime() / 1000 + dayS; t < t1; t += dayS, k++) {
       if (k % every) continue;
-      const x = f.x0 + (f.x1 - f.x0) * (t - t0) / span;
-      ctx.fillText(new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), x, f.y0 + 6);
+      at(t, new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }));
     }
   }
 
@@ -218,27 +231,42 @@
     const { ctx, w, h } = fitCanvas(cv, 0.36);
     ctx.clearRect(0, 0, w, h);
     if (!history || !history.analyses.length) return;
+    const since = $('ops-since');
+    if (since) since.textContent = new Date(history.start * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     const { n, g, keys } = groupsOf(history);
     legend(keys);
     const i0 = days ? Math.max(0, n - days * 24) : 0;
+    // past 60 days the hourly points are finer than the pixels: average them per day
+    const bin = (n - i0) > 60 * 24 ? 24 : 1;
     const t0 = history.start + i0 * 3600, t1 = history.start + n * 3600;
+    const nb = Math.ceil((n - i0) / bin);
+    const gb = {};
+    for (const k of keys) {
+      gb[k] = new Array(nb).fill(0);
+      for (let i = i0; i < n; i++) gb[k][Math.floor((i - i0) / bin)] += g[k][i];
+      for (let b = 0; b < nb; b++) gb[k][b] /= Math.min(bin, n - i0 - b * bin);
+    }
     let ymax = status ? status.budget.cap_cores : 0;
     const stack = [];
-    for (let i = i0; i < n; i++) {
+    for (let b = 0; b < nb; b++) {
       let s = 0; const row = {};
-      for (const k of keys) { row[k] = s; s += g[k][i]; }
+      for (const k of keys) { row[k] = s; s += gb[k][b]; }
       row.total = s; stack.push(row); ymax = Math.max(ymax, s);
     }
-    const f = frame(ctx, w, h, ymax * 1.05, 'cores');
-    const X = i => f.x0 + (f.x1 - f.x0) * (i - i0 + 0.5) / (n - i0);
+    const f = frame(ctx, w, h, ymax * 1.05, bin > 1 ? 'cores (daily average)' : 'cores');
+    const X = b => f.x0 + (f.x1 - f.x0) * (b + 0.5) / nb;
     const Y = v => f.y0 - (f.y0 - f.y1) * v / f.top;
-    // stacked areas, bottom up, a 1px surface line between them
+    // stacked areas, bottom up; a 1px surface line on top of each layer separates it from the next
     keys.forEach(k => {
       ctx.beginPath();
-      stack.forEach((r, j) => { const x = X(i0 + j), y = Y(r[k] + g[k][i0 + j]); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-      for (let j = stack.length - 1; j >= 0; j--) ctx.lineTo(X(i0 + j), Y(stack[j][k]));
+      stack.forEach((r, b) => { const y = Y(r[k] + gb[k][b]); b ? ctx.lineTo(X(b), y) : ctx.moveTo(X(b), y); });
+      for (let b = nb - 1; b >= 0; b--) ctx.lineTo(X(b), Y(stack[b][k]));
       ctx.closePath();
       ctx.fillStyle = css(SLOTS[k] || '--muted'); ctx.fill();
+    });
+    keys.slice(0, -1).forEach(k => {
+      ctx.beginPath();
+      stack.forEach((r, b) => { const y = Y(r[k] + gb[k][b]); b ? ctx.lineTo(X(b), y) : ctx.moveTo(X(b), y); });
       ctx.strokeStyle = css('--surface'); ctx.lineWidth = 1; ctx.stroke();
     });
     if (status) {
@@ -247,7 +275,7 @@
       ctx.beginPath(); ctx.moveTo(f.x0, y); ctx.lineTo(f.x1, y); ctx.stroke(); ctx.setLineDash([]);
     }
     timeAxis(ctx, f, t0, t1);
-    cv._hit = { X, i0, n, f, stack, keys, g, t0 };
+    cv._hit = { X, nb, bin, f, stack, keys, gb, t0 };
   }
 
   function drawDaily() {
@@ -317,13 +345,14 @@
     cv.addEventListener('mousemove', e => {
       const H = cv._hit; if (!H) return;
       const rect = cv.getBoundingClientRect(), mx = e.clientX - rect.left;
-      const j = Math.round((mx - H.f.x0) / ((H.f.x1 - H.f.x0) / (H.n - H.i0)) - 0.5);
-      if (j < 0 || j >= H.stack.length) { coresTip.hide(); return; }
-      const i = H.i0 + j, t = H.t0 + j * 3600;
+      const b = Math.floor((mx - H.f.x0) / ((H.f.x1 - H.f.x0) / H.nb));
+      if (b < 0 || b >= H.nb) { coresTip.hide(); return; }
+      const t = H.t0 + b * H.bin * 3600;
+      const head = H.bin > 1 ? new Date(t * 1000).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ', daily average' : when(t);
       const rows = H.keys.slice().reverse().map(k => `<div class="row"><i style="background:${css(SLOTS[k] || '--muted')}"></i>`
-        + `${esc(gname(k))} <b>${fmtInt(H.g[k][i])}</b></div>`).join('');
-      coresTip.show(`<div class="tt-title">${esc(when(t))}</div>${rows}<div class="row">Total <b>${fmtInt(H.stack[j].total)}</b></div>`,
-        H.X(i), e.clientY - rect.top);
+        + `${esc(gname(k))} <b>${fmtInt(H.gb[k][b])}</b></div>`).join('');
+      coresTip.show(`<div class="tt-title">${esc(head)}</div>${rows}<div class="row">Total <b>${fmtInt(H.stack[b].total)}</b></div>`,
+        H.X(b), e.clientY - rect.top);
     });
     cv.addEventListener('mouseleave', () => coresTip.hide());
 

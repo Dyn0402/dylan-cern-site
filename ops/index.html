@@ -63,7 +63,7 @@
     <p class="tagline"><span id="ops-asof">Loading…</span></p>
     <p class="lede">What our condor jobs on lxplus are doing, grouped by analysis and run, with what comes next
       for each run. The collector <code>lxops</code> reads the queue and the condor user logs every
-      10 minutes on lxplus. The usage history goes back to 24 October 2026.</p>
+      10 minutes on lxplus. The usage history goes back to <span id="ops-since">24 October 2026</span>: the schedd's job history since 24 October, and before that the condor user logs still on AFS.</p>
   </div>
 
   <div class="page-body ops" id="body">
@@ -84,7 +84,7 @@
     <section>
       <h2>Compute used</h2>
       <div class="ops-range" id="ops-range" role="group" aria-label="Time range">
-        <button data-days="7">7 days</button><button data-days="30" class="on">30 days</button><button data-days="0">All</button>
+        <button data-days="7">7 days</button><button data-days="30" class="on">30 days</button><button data-days="90">90 days</button><button data-days="0">All</button>
       </div>
       <div class="chart-block">
         <h3>Cores in use, by analysis</h3>
