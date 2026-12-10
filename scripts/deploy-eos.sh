@@ -38,7 +38,7 @@ SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Only these paths are ever pushed. x17/ carries the hub, the three QA pages
 # and, under live/, the archived dashboard; js/ and data/ are whole directories,
 # so a new chart or frozen dataset needs no change here.
-PAYLOAD=(index.html style.css js assets cv data projects notes hub x17 facilities misc
+PAYLOAD=(index.html style.css js assets cv data projects notes hub x17 facilities misc ops
          sw.js manifest.json robots.txt)
 
 cd "$SRC"
@@ -84,9 +84,12 @@ QUICK_CHECK="${QUICK_CHECK:--t}"
 # matches that basename at any depth, which silently also excluded
 # data/trackqa/ -- the 36 per-run tag files the page fetches on click -- and the
 # page 404s on every run with no other symptom.
+# ops/data/ (status.json, history.json) is written on EOS every 10 minutes by the collector lxops
+# (claude-skills/claude/lxplus/lxops). A local copy is only a preview, and it must never overwrite the live one:
+# hence the second exclude.
 rc=0
 rsync -rvz "$QUICK_CHECK" --no-perms --no-owner --no-group --omit-dir-times \
-  --exclude '/x17/trackqa' \
+  --exclude '/x17/trackqa' --exclude '/ops/data' \
   "${PAYLOAD[@]}" "${REMOTE}:${WWW}/" || rc=$?
 
 if (( rc == 23 )) && [[ "$QUICK_CHECK" == "-t" ]]; then

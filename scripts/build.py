@@ -107,7 +107,7 @@ NOINDEX = '<meta name="robots" content="noindex, nofollow">\n'
 # Top-level directories whose pages are unlisted (noindex, private nav).
 # facilities/ holds the X17 facility-search studies (ILL, LNL, GANIL/NFS):
 # work in progress, kept apart from the n_TOF campaign under /x17/.
-UNLISTED = ("notes", "hub", "facilities")
+UNLISTED = ("notes", "hub", "facilities", "ops")
 # Directories that may hold complete standalone documents (not fragments).
 STANDALONE_OK = ("notes", "facilities")
 
@@ -423,6 +423,12 @@ def hub_index(entries):
         '        <li><a href="../x17/">Data, QA and analysis →</a></li>\n'
         '        <li><a href="../x17/live/">DAQ dashboard (archived) →</a></li>\n'
         '        <li><a href="../trigger_scheme.html">Trigger scheme →</a></li>\n'
+        '      </ul>\n'
+        '    </section>\n\n'
+        '    <section class="note-group">\n'
+        '      <h2 class="note-group-head">Compute</h2>\n'
+        '      <ul class="hub-links">\n'
+        '        <li><a href="../ops/">lxplus jobs, runs and alerts →</a></li>\n'
         '      </ul>\n'
         '    </section>\n\n'
         '    <section class="note-group">\n'

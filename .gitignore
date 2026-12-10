@@ -11,3 +11,6 @@ __pycache__/
 # this repo. x17/trackqa/ is a symlink to that build for local preview only --
 # see the "Track QA" section of the README.
 x17/trackqa
+
+# /ops/ data: written on EOS by lxops (claude-skills/claude/lxplus/lxops); a local copy is only for previews
+ops/data/
