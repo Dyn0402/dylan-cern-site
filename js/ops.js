@@ -119,7 +119,7 @@
 
     const tasks = (r.tasks || []).map(x => {
       const ic = { done: '✓', doing: '▶', blocked: '✖', skip: '–', todo: '○' }[x.status] || '○';
-      return `<li class="ops-task ${x.status}"><span aria-hidden="true">${ic}</span> `
+      return `<li class="ops-task ops-t-${x.status}"><span aria-hidden="true">${ic}</span> `
         + `<span class="ops-task-st">${esc(x.status)}</span> ${esc(x.name)}`
         + (x.note ? ` <span class="ops-note">— ${esc(x.note)}</span>` : '') + '</li>';
     }).join('');

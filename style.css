@@ -902,10 +902,10 @@ a.fh-row:hover { text-decoration:none; background:var(--plane); }
 .ops-bad { color:var(--critical); }
 .ops-tasks, .ops-watch, .ops-notes { list-style:none; margin:6px 0; padding:0; font-size:13.5px; color:var(--ink-2); }
 .ops-tasks li, .ops-watch li, .ops-notes li { margin:2px 0; }
-.ops-task.done { color:var(--muted); }
-.ops-task.done span:first-child { color:var(--good); }
-.ops-task.doing span:first-child { color:var(--series-1); }
-.ops-task.blocked span:first-child { color:var(--critical); }
+.ops-task.ops-t-done { color:var(--muted); }
+.ops-task.ops-t-done span:first-child { color:var(--good); }
+.ops-task.ops-t-doing span:first-child { color:var(--series-1); }
+.ops-task.ops-t-blocked span:first-child { color:var(--critical); }
 .ops-task-st { display:inline-block; min-width:52px; font-size:11px; text-transform:uppercase;
                letter-spacing:0.04em; color:var(--muted); }
 .ops-note { color:var(--muted); font-size:12.5px; }
