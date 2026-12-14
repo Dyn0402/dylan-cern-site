@@ -674,6 +674,11 @@
       <!-- board:log:start -->
       <li class="log-entry">
         <p class="log-when">2026-12-14</p>
+        <p class="log-what">Paper I audited against the detector-description changes of 12-14 (board 0.53 mm, insulator 53 µm, mesh Asada MS-400/19). No measured result changes and nothing has to be rerun. Fixed: Fig. 3 mesh drawing, via barrels added to the material table (behind the drift gas 0.77 % X0), five copper layers, bow and construction notes. A ledger of what each analysis folder still carries from the old chamber is in nTof_x17 docs/detector_spec/CHANGES_2026-12-14.md.</p>
+        <p class="log-tags">paper · detector</p>
+      </li>
+      <li class="log-entry">
+        <p class="log-when">2026-12-14</p>
         <p class="log-what">Mesh identified: Asada MS-400/19 (19 µm wire, 45 µm opening, 400 wires per inch), calendered to 23 µm. Stephan's 45/19 was right; the thickness is 23 and not 20 µm. The Geant4 mesh held four times too little steel (0.0018 against 0.0071 g/cm²) and is corrected: drift-gas deposit +0.5 %, events with a track returning into the gas 0.44 -&gt; 0.56 %. Paper I material table unchanged within 0.001 % X0. Field maps (uncalendered 19/48 µm weave) not redone. <a href="../notes/mx17-detector-spec.html">spec page</a></p>
         <p class="log-tags">detector · simulation</p>
       </li>
