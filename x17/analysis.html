@@ -603,7 +603,7 @@
         <p class="q-meta">opened 2026-10-15</p>
       </li>
       <li class="q" data-status="open">
-        <p class="q-text">Detector geometry inputs (mesh, resistive strips, insulator under them, window, PCB stack-up): which numbers does Stephan confirm before publication? Answers on the spec page, 'Detector' tab of the budget feedback sheet.</p>
+        <p class="q-text">Detector geometry inputs (mesh, resistive strips, window, what sits under the readout board): which numbers does Stephan confirm before publication? The PCB stack-up and the insulator under the resistive strips were answered by Bertrand Mehl on 2026-12-14 (board 0.53 mm, 25 µm polyimide + 28 µm prepreg). Answers on the spec page, 'Detector' tab of the budget feedback sheet.</p>
         <p class="q-meta">opened 2026-10-16</p>
       </li>
       <li class="q" data-status="open">
@@ -672,6 +672,11 @@
 
     <ul class="log">
       <!-- board:log:start -->
+      <li class="log-entry">
+        <p class="log-when">2026-12-14</p>
+        <p class="log-what">Readout board: production stack-up from Bertrand Mehl (CERN MPT). The board is 0.53 mm (0.50 mm in the active area), not the 1.70 mm of the CAD. Geant4 now builds it: the chamber signal is unchanged, an electron leaves 365 keV less in the board and scatters 0.7 times as much behind it. Insulator under the resistive strips 53 µm effective (was 70.5): sheet capacitance x1.29, prompt capture +0.8 %, inferred sheet resistance 1.1-2.0 MOhm/sq. Board capacitances +10 %. Board bow redone: 3 mbar gives 0.5-1.6 mm of the measured 1.2-2.3 mm dish. Reconstruction not affected. Simulations made before 12-14 carry a thicker board. <a href="../notes/mx17-detector-spec.html">spec page</a></p>
+        <p class="log-tags">detector · simulation</p>
+      </li>
       <li class="log-entry">
         <p class="log-when">2026-12-14</p>
         <p class="log-what">Tracking pass 2 finished for chambers A, C and D: 11,811 jobs, all exit 0, and every job's outputs are on EOS (Analysis_pass2/stage2). Next: decide the chamber distance (234.6 mm or 239.6 / 239.1 mm), then stage 3, the r3 angle map, the quality flags and the downstream rerun. The Geant4 re-digitisation can run in parallel.</p>
@@ -1700,7 +1705,7 @@
       <li><a class="t" href="../notes/mx17-analysis-timeline-explorer.html">MX17 analysis timeline (interactive)<span class="chip live">live</span></a>
         <span class="d">112 dated lessons of the bench + SPS analysis, how the reprocessing chain carries each, withdrawn claims and what was left behind. Static slide version: mx17-analysis-timeline.</span></li>
       <li><a class="t" href="../notes/mx17-board-mechanics.html">MX17 board mechanics<span class="chip live">live</span></a>
-        <span class="d">Does gas pressure bow the readout board? A third of the dish at most; where to tape the Rohacell; window as pressure gauge.</span></li>
+        <span class="d">Does gas pressure bow the readout board? With the 0.50 mm production board, 3 mbar gives 0.5–1.6 mm of the 1.2–2.3 mm dish; the edge hold and the overpressure decide.</span></li>
       <li><a class="t" href="../notes/scint-flash-recovery-summary.html">Scintillator recovery from the γ-flash (collaborator deck)<span class="chip live">live</span></a>
         <span class="d">When the X17 scintillators recover, in time and neutron energy; plain-language, picture-first. Details: scint-flash-reconstruction.</span></li>
       <li><a class="t" href="../notes/scint-flash-reconstruction.html">Scintillator pulses in the first µs after the γ-flash<span class="chip live">live</span></a>
