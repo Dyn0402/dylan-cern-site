@@ -143,11 +143,11 @@ code, .num { font-family: var(--mono); font-size: 12px; }
       <li>Paper I v2, Fig. 3(b) already draws this: every via from L4 to L7 with a land on each layer. "Section" is the same cut.</li>
       <li>The older draft (<code>paper1</code>, Fig. 2(b)) still ends each via at its own strip layer and quotes a 0.10 mm barrel (drill: 0.25 mm). Its readout caption and <code>spec.py</code> ("L7: fan-out") say the odd strips leave by a via to L7. The odd Y strips actually hop from L5 to L6 at y = +200.4 mm and fan out on L6, and the odd X strips hop to L5 (all 256 + 256 checked).</li>
       <li>"Peeled" is a draft of a 3D panel for the paper: each layer above the pads starts one pad row further back, FR4 hidden, no perspective.</li>
-      <li>Not drawn: L3 (guard ring, no copper over the active area) and the pillars (4.68 mm grid, none in this patch). The dielectric thicknesses are the residual of the 1.70 mm board, an assumption.</li>
+      <li>Not drawn: L3 (guard ring, no copper over the active area) and the pillars (4.68 mm grid, none in this patch). The layer thicknesses of the board are the production stack-up (Bertrand Mehl, CERN MPT, 2026-12-14).</li>
     </ul>
 
     <h2>Scales</h2>
-    <p class="note">x and y are true scale. z is stretched (2.2× by default, as in the figure). The mesh is one plain weave, 19 µm wire on a 67 µm pitch, two wire diameters thick; the weave phase is arbitrary. Resistive strips 550 µm on 800 µm with an arbitrary phase against the pads; layer depths from <code>make_chamber_stack.py</code>. Pad, land, stub, bus and drill positions are read from <code>DFS3498A_*.gbr</code>.</p>
+    <p class="note">x and y are true scale. z is stretched (2.2× by default; 4× in the Peeled view, which is the figure of the paper). The mesh is one plain weave, 19 µm wire on a 67 µm pitch, two wire diameters thick; the weave phase is arbitrary. Resistive strips 550 µm on 800 µm with an arbitrary phase against the pads; layer depths from <code>make_chamber_stack.py</code>. Pad, land, stub, bus and drill positions are read from <code>DFS3498A_*.gbr</code>.</p>
   </aside>
 </div>
 
@@ -1410,8 +1410,11 @@ code, .num { font-family: var(--mono); font-size: 12px; }
   // ---- gerber patch: 4x4 pads at the matrix centre (DFS3498A_L2-pads / L3-TrackY / L4-TrackX), mm
   const PATCH = {"pads":[{"x":-0.39,"y":-0.39,"y_stub":[0,-0.39],"x_stub":null},{"x":-0.39,"y":0.39,"y_stub":null,"x_stub":[-0.39,0]},{"x":-0.39,"y":1.17,"y_stub":[0,1.17],"x_stub":null},{"x":-0.39,"y":1.95,"y_stub":null,"x_stub":[-0.39,1.56]},{"x":0.39,"y":-0.39,"y_stub":null,"x_stub":[0.39,-0.78]},{"x":0.39,"y":0.39,"y_stub":[0.78,0.39],"x_stub":null},{"x":0.39,"y":1.17,"y_stub":null,"x_stub":[0.39,0.78]},{"x":0.39,"y":1.95,"y_stub":[0.78,1.95],"x_stub":null},{"x":1.17,"y":-0.39,"y_stub":[1.56,-0.39],"x_stub":null},{"x":1.17,"y":0.39,"y_stub":null,"x_stub":[1.17,0]},{"x":1.17,"y":1.17,"y_stub":[1.56,1.17],"x_stub":null},{"x":1.17,"y":1.95,"y_stub":null,"x_stub":[1.17,1.56]},{"x":1.95,"y":-0.39,"y_stub":null,"x_stub":[1.95,-0.78]},{"x":1.95,"y":0.39,"y_stub":[2.34,0.39],"x_stub":null},{"x":1.95,"y":1.17,"y_stub":null,"x_stub":[1.95,0.78]},{"x":1.95,"y":1.95,"y_stub":[2.34,1.95],"x_stub":null}],"ybus":[0,0.78,1.56,2.34],"xbus":[-0.78,0,0.78,1.56]};
   // depth below the mesh centre plane, mm (make_chamber_stack.py)
-  const D = { gap:[0.0095,0.1595], esl:[0.1595,0.1695], ins:[0.1695,0.24], L4:[0.24,0.266], f1:[0.266,0.5304],
-    L5:[0.5304,0.5564], f2:[0.5564,0.8208], L6:[0.8208,0.8468], f3:[0.8468,1.1112], L7:[1.1112,1.1372], f4:[1.1372,1.4016] };
+  // Board layers: the production stack-up (Bertrand Mehl, CERN MPT, 2026-12-14): insulator 25 um Upilex + 28 um prepreg,
+  // pads 30 um, 100 um, Y strips 17 um, 100 um, X strips 17 um, 100 um, via lands 30 um, 28 um prepreg + 25 um Upilex.
+  // Before: 70.5 um insulator, 26 um copper and 264.4 um dielectric layers (the residual of the CAD's 1.70 mm board).
+  const D = { gap:[0.0095,0.1595], esl:[0.1595,0.1695], ins:[0.1695,0.2225], L4:[0.2225,0.2525], f1:[0.2525,0.3525],
+    L5:[0.3525,0.3695], f2:[0.3695,0.4695], L6:[0.4695,0.4865], f3:[0.4865,0.5865], L7:[0.5865,0.6165], f4:[0.6165,0.6695] };
   const K = { mesh:0, gap:1, esl:2, ins:3, L4:4, f1:5, L5:6, f2:7, L6:8, f3:9, L7:10, f4:11 };
   const X0 = -0.72, X1 = 2.42, Y0 = -0.86, Y1 = 2.28, CX = (X0 + X1) / 2, CY = (Y0 + Y1) / 2;
   const CUT_Y = -0.39;                          // section through the first pad row (Y, X, Y, X)
@@ -1541,11 +1544,11 @@ code, .num { font-family: var(--mono); font-size: 12px; }
       for (let x = X0 + 0.12; x < X1; x += 0.8) box(x, Math.min(x + 0.55, X1), yE, Y1, 'esl', em);
       addLabel('resistive strips', '', 'esl', 0.1645, yE);
     }
-    if (st.kap) { box(X0, X1, yK, Y1, 'ins', mat(0xe8b84a, { op: 0.38, metal: 0, rough: 0.6 }), 0.002); addLabel('kapton + glue', '', 'ins', 0.205, yK); }
+    if (st.kap) { box(X0, X1, yK, Y1, 'ins', mat(0xe8b84a, { op: 0.38, metal: 0, rough: 0.6 }), 0.002); addLabel('polyimide + prepreg', '', 'ins', 0.196, yK); }
     if (st.fr4) {
       const fm = mat(0x7fa77a, { op: 0.14, metal: 0, rough: 0.9 });
       ['f1', 'f2', 'f3', 'f4'].forEach(f => box(X0, X1, Y0, Y1, f, fm, 0.002));
-      addLabel('FR4', '', 'f4', 1.27);
+      addLabel('FR4', '', 'f4', 0.643);
     }
 
     // buses
@@ -1583,17 +1586,17 @@ code, .num { font-family: var(--mono); font-size: 12px; }
         plug.position.set(tx(p.x), (top + bot) / 2, tz(p.y)); root.add(plug);
       }
     });
-    addLabel('L4  pads', 'cu', 'L4', 0.253);
-    addLabel('L5  Y strips', 'y', 'L5', 0.543);
-    addLabel('L6  X strips', 'x', 'L6', 0.834);
-    addLabel('L7  via lands only', 'cu', 'L7', 1.124);
+    addLabel('L4  pads', 'cu', 'L4', 0.2375);
+    addLabel('L5  Y strips', 'y', 'L5', 0.361);
+    addLabel('L6  X strips', 'x', 'L6', 0.478);
+    addLabel('L7  via lands only', 'cu', 'L7', 0.6015);
   }
 
   // ---- views
   const VIEWS = {
     'v-fig': { az: 0, el: 0, cut: true, ex: 0, zs: 2.2, ortho: true },
     'v-rot': { az: -30, el: 20, cut: true, ex: 0, zs: 2.2 },
-    'v-pap': { az: -34, el: 32, cut: false, ex: 0, zs: 2.2, ortho: true, peel: true, nofr4: true },
+    'v-pap': { az: -34, el: 32, cut: false, ex: 0, zs: 4, ortho: true, peel: true, nofr4: true },
     'v-exp': { az: -38, el: 26, cut: false, ex: 0.32, zs: 2.2 },
     'v-top': { az: -20, el: -55, cut: false, ex: 0, zs: 2.2, hide: true },
   };
