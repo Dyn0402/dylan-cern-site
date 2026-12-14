@@ -627,6 +627,11 @@ scripts: js/shared.js js/x17-analysis.js
       <!-- board:log:start -->
       <li class="log-entry">
         <p class="log-when">2026-12-14</p>
+        <p class="log-what">Mesh identified: Asada MS-400/19 (19 µm wire, 45 µm opening, 400 wires per inch), calendered to 23 µm. Stephan's 45/19 was right; the thickness is 23 and not 20 µm. The Geant4 mesh held four times too little steel (0.0018 against 0.0071 g/cm²) and is corrected: drift-gas deposit +0.5 %, events with a track returning into the gas 0.44 -&gt; 0.56 %. Paper I material table unchanged within 0.001 % X0. Field maps (uncalendered 19/48 µm weave) not redone. <a href="../notes/mx17-detector-spec.html">spec page</a></p>
+        <p class="log-tags">detector · simulation</p>
+      </li>
+      <li class="log-entry">
+        <p class="log-when">2026-12-14</p>
         <p class="log-what">Readout board: production stack-up from Bertrand Mehl (CERN MPT). The board is 0.53 mm (0.50 mm in the active area), not the 1.70 mm of the CAD. Geant4 now builds it: the chamber signal is unchanged, an electron leaves 365 keV less in the board and scatters 0.7 times as much behind it. Insulator under the resistive strips 53 µm effective (was 70.5): sheet capacitance x1.29, prompt capture +0.8 %, inferred sheet resistance 1.1-2.0 MOhm/sq. Board capacitances +10 %. Board bow redone: 3 mbar gives 0.5-1.6 mm of the measured 1.2-2.3 mm dish. Reconstruction not affected. Simulations made before 12-14 carry a thicker board. <a href="../notes/mx17-detector-spec.html">spec page</a></p>
         <p class="log-tags">detector · simulation</p>
       </li>
