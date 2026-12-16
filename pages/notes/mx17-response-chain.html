@@ -334,9 +334,9 @@ function drawDet(stage){
   c.fillText('30 mm drift, 333 V/cm', DX1 - 168, DY0 + 18);
   c.fillText('mesh', DX1 + 6, DY1 + 4);
   c.fillText('150 µm gap (drawn ×19)', DX1 + 6, DY1 + 24);
-  // resistive strips (800 µm pitch) + readout strips (780 µm)
+  // resistive strips 486 µm on the 780 µm pitch, gaps over the readout-strip centres (measured 2026-12-15) + readout strips (780 µm)
   const yR = DY1 + AMP, yK = yR + RES;
-  for (let x = -XW; x < XW; x += 0.8){ c.fillStyle = '#3a3346'; c.fillRect(xs(x), yR, (DX1 - DX0) / (2 * XW) * 0.55, 4); }
+  for (let k = Math.floor(-XW / 0.78) - 1; k * 0.78 < XW; k++){ c.fillStyle = '#3a3346'; c.fillRect(xs((k + 0.5) * 0.78 - 0.243), yR, (DX1 - DX0) / (2 * XW) * 0.486, 4); }
   c.fillStyle = '#20232c'; c.fillRect(DX0, yK, DX1 - DX0, 10);
   c.fillStyle = col.mut; c.fillText('resistive ESL', DX1 + 6, yR + 6); c.fillText('kapton', DX1 + 6, yK + 10);
   const yS = yK + 12;

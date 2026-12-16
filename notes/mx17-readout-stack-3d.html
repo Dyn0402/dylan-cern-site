@@ -100,8 +100,8 @@ code, .num { font-family: var(--mono); font-size: 12px; }
         <label class="tg" for="t-peel"><input id="t-peel" type="checkbox"> peel layers</label>
         <label class="tg" for="t-mesh"><input id="t-mesh" type="checkbox" checked> mesh</label>
         <label class="tg" for="t-esl"><input id="t-esl" type="checkbox" checked> resistive strips</label>
-        <label class="tg" for="t-kap"><input id="t-kap" type="checkbox" checked> kapton</label>
-        <label class="tg" for="t-fr4"><input id="t-fr4" type="checkbox" checked> FR4</label>
+        <label class="tg" for="t-kap"><input id="t-kap" type="checkbox" checked> polyimide + prepreg</label>
+        <label class="tg" for="t-fr4"><input id="t-fr4" type="checkbox" checked> glass-epoxy</label>
         <label class="tg" for="t-plug"><input id="t-plug" type="checkbox"> vias plugged</label>
         <label class="tg" for="t-net"><input id="t-net" type="checkbox" checked> colour by strip</label>
       </div>
@@ -136,18 +136,18 @@ code, .num { font-family: var(--mono); font-size: 12px; }
     <p>The land on the other layer is still plated to the via, so it belongs to the pad's net but leads nowhere. The pads alternate in a checkerboard, so each strip collects every second pad along its length. Click a pad to see it.</p>
 
     <h2>Are the vias hollow?</h2>
-    <p>As drilled and plated, yes: a 0.25 mm hole with a copper wall (drawn 20 µm; the plating thickness is not in the gerbers). Whether the fab then filled them with resin and plated a flat cap over each pad, which is common when a via sits in a pad that gets laminated over, is not in the gerber set either. "Vias plugged" shows that version.</p>
+    <p>As drilled and plated, yes: a 0.25 mm hole with a copper wall (drawn 20 µm; the plating thickness is not in the gerbers). The gerber set does not say whether the fab then filled them with resin and plated a flat cap over each pad. Bertrand Mehl (CERN MPT, 2026-12-14) wrote "not filled" for the vias from the top copper to the pads, and we assume the same for the pad vias, which is not confirmed. "Vias plugged" shows the filled version.</p>
 
     <h2>Against the paper figures</h2>
     <ul>
       <li>Paper I v2, Fig. 3(b) already draws this: every via from L4 to L7 with a land on each layer. "Section" is the same cut.</li>
       <li>The older draft (<code>paper1</code>, Fig. 2(b)) still ends each via at its own strip layer and quotes a 0.10 mm barrel (drill: 0.25 mm). Its readout caption and <code>spec.py</code> ("L7: fan-out") say the odd strips leave by a via to L7. The odd Y strips actually hop from L5 to L6 at y = +200.4 mm and fan out on L6, and the odd X strips hop to L5 (all 256 + 256 checked).</li>
-      <li>"Peeled" is a draft of a 3D panel for the paper: each layer above the pads starts one pad row further back, FR4 hidden, no perspective.</li>
+      <li>"Peeled" is a draft of a 3D panel for the paper: each layer above the pads starts one pad row further back, glass-epoxy hidden, no perspective.</li>
       <li>Not drawn: L3 (guard ring, no copper over the active area) and the pillars (4.68 mm grid, none in this patch). The layer thicknesses of the board are the production stack-up (Bertrand Mehl, CERN MPT, 2026-12-14).</li>
     </ul>
 
     <h2>Scales</h2>
-    <p class="note">x and y are true scale. z is stretched (2.2× by default; 4× in the Peeled view, which is the figure of the paper). The mesh is one plain weave, 19 µm wire on a 67 µm pitch, two wire diameters thick; the weave phase is arbitrary. Resistive strips 550 µm on 800 µm with an arbitrary phase against the pads; layer depths from <code>make_chamber_stack.py</code>. Pad, land, stub, bus and drill positions are read from <code>DFS3498A_*.gbr</code>.</p>
+    <p class="note">x and y are true scale. z is stretched (2.2× by default; 4× in the Peeled view, which is the figure of the paper). The mesh is one plain weave of 19 µm wire on a 63.5 µm pitch (Asada MS-400/19), 23 µm thick as calendered; every wire is drawn evenly flattened to half that thickness, which is schematic, and the weave phase is arbitrary. Resistive strips 486 µm wide on a 780 µm pitch, with the gaps over the pad centers, as in microscope photos of two boards; layer depths from <code>make_chamber_stack.py</code>. Pad, land, stub, bus and drill positions are read from <code>DFS3498A_*.gbr</code>.</p>
   </aside>
 </div>
 
@@ -1413,11 +1413,18 @@ code, .num { font-family: var(--mono); font-size: 12px; }
   // Board layers: the production stack-up (Bertrand Mehl, CERN MPT, 2026-12-14): insulator 25 um Upilex + 28 um prepreg,
   // pads 30 um, 100 um, Y strips 17 um, 100 um, X strips 17 um, 100 um, via lands 30 um, 28 um prepreg + 25 um Upilex.
   // Before: 70.5 um insulator, 26 um copper and 264.4 um dielectric layers (the residual of the CAD's 1.70 mm board).
-  const D = { gap:[0.0095,0.1595], esl:[0.1595,0.1695], ins:[0.1695,0.2225], L4:[0.2225,0.2525], f1:[0.2525,0.3525],
-    L5:[0.3525,0.3695], f2:[0.3695,0.4695], L6:[0.4695,0.4865], f3:[0.4865,0.5865], L7:[0.5865,0.6165], f4:[0.6165,0.6695] };
+  // Mesh: Asada MS-400/19, 19 um wire, 400 wires per inch (63.5 um), calendered to 23 um (2026-12-14). Its centre plane
+  // is depth 0 and its underside, the top of the amplification gap, is at 11.5 um. Before: 19 um wire on a 67 um pitch,
+  // two wire diameters thick, and every depth below was 2 um smaller (gap from 9.5 um).
+  const MESH_WIRE = 0.019, MESH_PITCH = 0.0635, MESH_T = 0.023;
+  const D = { gap:[0.0115,0.1615], esl:[0.1615,0.1715], ins:[0.1715,0.2245], L4:[0.2245,0.2545], f1:[0.2545,0.3545],
+    L5:[0.3545,0.3715], f2:[0.3715,0.4715], L6:[0.4715,0.4885], f3:[0.4885,0.5885], L7:[0.5885,0.6185], f4:[0.6185,0.6715] };
   const K = { mesh:0, gap:1, esl:2, ins:3, L4:4, f1:5, L5:6, f2:7, L6:8, f3:9, L7:10, f4:11 };
   const X0 = -0.72, X1 = 2.42, Y0 = -0.86, Y1 = 2.28, CX = (X0 + X1) / 2, CY = (Y0 + Y1) / 2;
   const CUT_Y = -0.39;                          // section through the first pad row (Y, X, Y, X)
+  // Resistive strips: 486 um at the foot on 780 um, the gaps over the pad centres (microscope photos of the June 2026
+  // print, nTof_x17 docs/detector_spec/microscope_2026-12-15/FINDINGS.md). Until 2026-12-16: 550 on 800 um, arbitrary phase.
+  const RS_WIDTH = 0.486, RS_PITCH = 0.78;
   const PAD = 0.68, LAND = 0.25, LAND7 = 0.325, DRILL = 0.125, PLATE = 0.020, BUS = 0.098, STUB = 0.10;
 
   const st = { zs: 2.2, ex: 0, cut: true, peel: false, mesh: true, esl: true, kap: true, fr4: true, plug: false, net: true, sel: null };
@@ -1513,11 +1520,15 @@ code, .num { font-family: var(--mono); font-size: 12px; }
 
     // peel: each layer above the pads starts one pad row further back, so the front rows show what is underneath
     const yK = st.peel ? Y0 + 0.86 : Y0, yE = st.peel ? yK + SPAN : Y0, yM = st.peel ? yE + SPAN : Y0;
-    // mesh: ONE plain weave, 19 um wire on a 67 um pitch. Every wire goes over and under the wires it crosses;
-    // the cloth is two wire diameters thick and its lowest point is the top of the amplification gap.
+    // mesh: ONE plain weave, 19 um wire on a 63.5 um pitch. Every wire goes over and under the wires it crosses.
+    // Woven, the cloth would be two wire diameters thick (38 um; 42 um in the catalogue). Calendered, it is 23 um: the
+    // cloth is squashed in z by MESH_T / (4 r), so each wire is flattened to 11.5 um. Schematic: the real calendering
+    // flattens the wires most where they cross. The cloth is centred on depth 0, its underside is the top of the gap.
     if (st.mesh) {
-      const mm = mat(0x8c9196, { metal: 0.6, rough: 0.35 }), r = 0.0095, p = 0.067;
-      const cloth = new THREE.Group(); cloth.scale.y = st.zs; cloth.position.y = yv(0, 0) + r * st.zs; root.add(cloth);
+      // Stainless-steel color (meeting of 2026-12-15). The scene has no environment map, so a high metalness has nothing to
+      // reflect and renders almost black: until 2026-12-16 this was 0x8c9196 at metalness 0.6, as dark as the resistive strips.
+      const mm = mat(0xb2b8be, { metal: 0.1, rough: 0.35 }), r = MESH_WIRE / 2, p = MESH_PITCH;
+      const cloth = new THREE.Group(); cloth.scale.y = st.zs * MESH_T / (4 * r); cloth.position.y = yv(0, 0); root.add(cloth);
       const wire = (key, pts) => {
         let g = wireCache.get(key);
         if (!g) { g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length - 1, r, 6, false); g.userData.keep = true; wireCache.set(key, g); }
@@ -1537,18 +1548,19 @@ code, .num { font-family: var(--mono); font-size: 12px; }
       }
       addLabel('mesh (0 V)', '', 'mesh', 0, yM);
     }
-    addLabel('amplification gap', '', 'gap', 0.085, yM);
-    // resistive strips along y, 550 / 800 um, phase arbitrary
+    addLabel('amplification gap', '', 'gap', 0.087, yM);
+    // resistive strips along y, RS_WIDTH on RS_PITCH; a strip centre lies half a pitch from each pad centre
     if (st.esl) {
       const em = mat(0x3d4144, { metal: 0.05, rough: 0.8 });
-      for (let x = X0 + 0.12; x < X1; x += 0.8) box(x, Math.min(x + 0.55, X1), yE, Y1, 'esl', em);
-      addLabel('resistive strips', '', 'esl', 0.1645, yE);
+      for (let c = PATCH.pads[0].x - RS_PITCH / 2; c - RS_WIDTH / 2 < X1; c += RS_PITCH)
+        box(Math.max(c - RS_WIDTH / 2, X0), Math.min(c + RS_WIDTH / 2, X1), yE, Y1, 'esl', em);
+      addLabel('resistive strips', '', 'esl', 0.1665, yE);
     }
-    if (st.kap) { box(X0, X1, yK, Y1, 'ins', mat(0xe8b84a, { op: 0.38, metal: 0, rough: 0.6 }), 0.002); addLabel('polyimide + prepreg', '', 'ins', 0.196, yK); }
+    if (st.kap) { box(X0, X1, yK, Y1, 'ins', mat(0xe8b84a, { op: 0.38, metal: 0, rough: 0.6 }), 0.002); addLabel('polyimide + prepreg', '', 'ins', 0.198, yK); }
     if (st.fr4) {
       const fm = mat(0x7fa77a, { op: 0.14, metal: 0, rough: 0.9 });
       ['f1', 'f2', 'f3', 'f4'].forEach(f => box(X0, X1, Y0, Y1, f, fm, 0.002));
-      addLabel('FR4', '', 'f4', 0.643);
+      addLabel('glass-epoxy', '', 'f4', 0.645);
     }
 
     // buses
@@ -1586,10 +1598,10 @@ code, .num { font-family: var(--mono); font-size: 12px; }
         plug.position.set(tx(p.x), (top + bot) / 2, tz(p.y)); root.add(plug);
       }
     });
-    addLabel('L4  pads', 'cu', 'L4', 0.2375);
-    addLabel('L5  Y strips', 'y', 'L5', 0.361);
-    addLabel('L6  X strips', 'x', 'L6', 0.478);
-    addLabel('L7  via lands only', 'cu', 'L7', 0.6015);
+    addLabel('L4  pads', 'cu', 'L4', 0.2395);
+    addLabel('L5  Y strips', 'y', 'L5', 0.363);
+    addLabel('L6  X strips', 'x', 'L6', 0.480);
+    addLabel('L7  via lands only', 'cu', 'L7', 0.6035);
   }
 
   // ---- views
