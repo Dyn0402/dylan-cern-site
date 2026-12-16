@@ -627,6 +627,11 @@ scripts: js/shared.js js/x17-analysis.js
       <!-- board:log:start -->
       <li class="log-entry">
         <p class="log-when">2026-12-16</p>
+        <p class="log-what">Tracking pass 2 (A, C, D) audited: all 11,811 outputs are complete, and none of them uses the board, insulator or mesh numbers that changed on 14 December, so nothing is reconstructed again. The digitised Geant4 sample does depend on the board, because it keeps only tracks that reach the wall (13 % of 2 MeV electrons behind the old board, 33 % behind the new one). Stage 3 of pass 2 is not built yet; it waits for the chamber-distance decision, and every analysis still reads pass 1.</p>
+        <p class="log-tags">recon · status</p>
+      </li>
+      <li class="log-entry">
+        <p class="log-when">2026-12-16</p>
         <p class="log-what">SiPM wall undershoot after the flash: the likely source is the baseline loop of the summing board. The depth is 4.7 mV per 1000 mV·µs on all 32 channels; the schematic gives about half of it. Trigger bias at most 5 %, since DREAM starts at ~1 ms. <a href="../notes/wall-undershoot.html">the note</a></p>
         <p class="log-tags">scintillators · electronics</p>
       </li>
