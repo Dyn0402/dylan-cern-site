@@ -136,7 +136,7 @@ code, .num { font-family: var(--mono); font-size: 12px; }
     <p>The land on the other layer is still plated to the via, so it belongs to the pad's net but leads nowhere. The pads alternate in a checkerboard, so each strip collects every second pad along its length. Click a pad to see it.</p>
 
     <h2>Are the vias hollow?</h2>
-    <p>As drilled and plated, yes: a 0.25 mm hole with a copper wall (drawn 20 µm; the plating thickness is not in the gerbers). The gerber set does not say whether the fab then filled them with resin and plated a flat cap over each pad. Bertrand Mehl (CERN MPT, 2026-12-14) wrote "not filled" for the vias from the top copper to the pads, and we assume the same for the pad vias, which is not confirmed. "Vias plugged" shows the filled version.</p>
+    <p>Yes. Each pad via is a 0.25 mm hole with a copper wall (drawn 20 µm; the plating thickness is not in the gerbers, so it is assumed). The pad vias are not filled: they are open, plated barrels, like the vias from the top copper to the pads, for which Bertrand Mehl (CERN MPT, 2026-12-14) wrote "not filled" (settled by Dylan on 2026-12-17). "Vias plugged" shows what a filled via would look like, for comparison only.</p>
 
     <h2>Against the paper figures</h2>
     <ul>
