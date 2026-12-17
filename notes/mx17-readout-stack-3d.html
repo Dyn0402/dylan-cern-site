@@ -1410,8 +1410,8 @@ code, .num { font-family: var(--mono); font-size: 12px; }
   // ---- gerber patch: 4x4 pads at the matrix centre (DFS3498A_L2-pads / L3-TrackY / L4-TrackX), mm
   const PATCH = {"pads":[{"x":-0.39,"y":-0.39,"y_stub":[0,-0.39],"x_stub":null},{"x":-0.39,"y":0.39,"y_stub":null,"x_stub":[-0.39,0]},{"x":-0.39,"y":1.17,"y_stub":[0,1.17],"x_stub":null},{"x":-0.39,"y":1.95,"y_stub":null,"x_stub":[-0.39,1.56]},{"x":0.39,"y":-0.39,"y_stub":null,"x_stub":[0.39,-0.78]},{"x":0.39,"y":0.39,"y_stub":[0.78,0.39],"x_stub":null},{"x":0.39,"y":1.17,"y_stub":null,"x_stub":[0.39,0.78]},{"x":0.39,"y":1.95,"y_stub":[0.78,1.95],"x_stub":null},{"x":1.17,"y":-0.39,"y_stub":[1.56,-0.39],"x_stub":null},{"x":1.17,"y":0.39,"y_stub":null,"x_stub":[1.17,0]},{"x":1.17,"y":1.17,"y_stub":[1.56,1.17],"x_stub":null},{"x":1.17,"y":1.95,"y_stub":null,"x_stub":[1.17,1.56]},{"x":1.95,"y":-0.39,"y_stub":null,"x_stub":[1.95,-0.78]},{"x":1.95,"y":0.39,"y_stub":[2.34,0.39],"x_stub":null},{"x":1.95,"y":1.17,"y_stub":null,"x_stub":[1.95,0.78]},{"x":1.95,"y":1.95,"y_stub":[2.34,1.95],"x_stub":null}],"ybus":[0,0.78,1.56,2.34],"xbus":[-0.78,0,0.78,1.56]};
   // depth below the mesh centre plane, mm (make_chamber_stack.py)
-  // Board layers: the production stack-up (Bertrand Mehl, CERN MPT, 2026-12-14): insulator 25 um Upilex + 28 um prepreg,
-  // pads 30 um, 100 um, Y strips 17 um, 100 um, X strips 17 um, 100 um, via lands 30 um, 28 um prepreg + 25 um Upilex.
+  // Board layers: the production stack-up (Bertrand Mehl, CERN MPT, 2026-12-14): insulator 25 um UBE Upisel + 28 um prepreg,
+  // pads 30 um, 100 um, Y strips 17 um, 100 um, X strips 17 um, 100 um, via lands 30 um, 28 um prepreg + 25 um UBE Upisel.
   // Before: 70.5 um insulator, 26 um copper and 264.4 um dielectric layers (the residual of the CAD's 1.70 mm board).
   // Mesh: Asada MS-400/19, 19 um wire, 400 wires per inch (63.5 um), calendered to 23 um (2026-12-14). Its centre plane
   // is depth 0 and its underside, the top of the amplification gap, is at 11.5 um. Before: 19 um wire on a 67 um pitch,
