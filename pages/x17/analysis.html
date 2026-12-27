@@ -601,9 +601,10 @@ scripts: js/shared.js js/x17-analysis.js
         <p class="q-text">Re-run chamber D's L2-era beam acquisitions (runs 105-159) on one beam latency pin, or accept the ~1 % pointing loss?</p>
         <p class="q-meta">opened 2026-11-16</p>
       </li>
-      <li class="q" data-status="open">
+      <li class="q" data-status="resolved">
         <p class="q-text">Chamber distance: the survey measured the window faces, and the as-built chamber has 5 mm of gas before the cathode, so the mesh is likely at 239.6 / 239.1 mm, not 234.6. That makes the data angle scale 2.1 % steep (pointing unchanged). Adopt it at the stage 3 of pass 2? (nTof_x17 rerun/ntof/improve/reaudit/MESH_DISTANCE.md)</p>
         <p class="q-meta">opened 2026-11-24</p>
+        <p class="q-answer"><b>Resolved 2026-12-27:</b> 239.6 mm (A, C) and 239.1 mm (B, D), ± 0.7 mm, from the survey, the corner overhangs, photos and the CAD.</p>
       </li>
       <li class="q" data-status="open">
         <p class="q-text">Did the n_TOF liquid cells contain a fluor (PPO/bis-MSB), how much liquid per cell (4 or 6.5 L), and which PMT? (ask Pierfrancesco)</p>
@@ -629,6 +630,11 @@ scripts: js/shared.js js/x17-analysis.js
 
     <ul class="log">
       <!-- board:log:start -->
+      <li class="log-entry">
+        <p class="log-when">2026-12-27</p>
+        <p class="log-what">Follow-up round 2 closed: chamber D repaired at 18-30 ms (tables r5 are the default), 12B half-life 20.45 ± 0.21 ms, chamber distance ± 0.7 mm, flux corrected to 2026. 12B is 1.97 times the prediction and second tracks 1.24 (A) and 1.32 (C) times the simulation; both causes are open.</p>
+        <p class="log-tags">tracking · decision</p>
+      </li>
       <li class="log-entry">
         <p class="log-when">2026-12-26</p>
         <p class="log-what">3D model of the EAR2 room published (640 parts). The floor shielding is n_TOF's HalfBPEPb pile; four lead slabs left on 4 August. The photos put the chamber centre 1.51 ± 0.03 m above the floor, which does not fit L = 19.5 m with any published floor level. <a href="../notes/ear2-room-3d.html">the model</a></p>
