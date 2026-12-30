@@ -20,7 +20,7 @@
    leaves the browser's normal networking in place. Never widen this to a
    catch-all. */
 
-const VERSION = 'ae29536d4322';
+const VERSION = 'a61ea317095d';
 const CACHE = 'dneff-' + VERSION;
 const ASSETS = [
   "/assets/apple-touch-icon.png",
@@ -72,6 +72,7 @@ const ASSETS = [
   "/notes/june-cosmic-fleet-report.html",
   "/notes/june-fleet-plots.html",
   "/notes/lansce-wnr-x17-feasibility.html",
+  "/notes/lnl-calorimeter.html",
   "/notes/lnl-cu-liner.html",
   "/notes/lnl-culiner-pf.html",
   "/notes/lnl-culiner-pf.pdf",
