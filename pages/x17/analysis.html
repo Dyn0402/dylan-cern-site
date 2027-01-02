@@ -631,6 +631,11 @@ scripts: js/shared.js js/x17-analysis.js
     <ul class="log">
       <!-- board:log:start -->
       <li class="log-entry">
+        <p class="log-when">2027-01-02</p>
+        <p class="log-what">The EAR2 beam model was checked against the 2021 Timepix images above 1 MeV: the beam is stretched along the proton direction, as in the model. The position of the slow beam relative to the fast beam still has to be confirmed with n_TOF.</p>
+        <p class="log-tags">beam</p>
+      </li>
+      <li class="log-entry">
         <p class="log-when">2026-12-31</p>
         <p class="log-what">The hall model was simulated again with the corrected beam and capsule (630 jobs), and a library of 5 billion slow neutrons was added. The old hall model used Geant4 11.2.1, which gives captures in mixed materials to the wrong element. Pulses of 3 to 7 MeV in the first 20 ms are now 1.86, 2.09 and 2.62 times the simulation (no target, B4C, 3He) and stay unexplained (not refereed). 28Al is 0.77 in the plastics and 1.00 in the walls, capture tracks 1.15 +- 0.23, and 3He absorbs 0.34 +- 0.05 of the slow beam. Slow neutrons are not the missing charge of the gamma flash. <a href="../notes/ntof-results.html">All n_TOF results</a></p>
         <p class="log-tags">n_TOF · simulation</p>
